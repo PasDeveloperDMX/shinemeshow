@@ -48,13 +48,13 @@ function normalizeLightState(prev = {}, patch = {}) {
     ...(typeof patch.brightness === 'number' ? { brightness: Math.max(0, Math.min(100, patch.brightness)) } : {}),
     ...(typeof patch.speed === 'number' ? { speed: Math.max(0, Math.min(100, patch.speed)) } : {}),
     ...(typeof patch.strobeSpeed === 'number' ? { strobeSpeed: Math.max(0, Math.min(100, patch.strobeSpeed)) } : {}),
+    ...(typeof patch.white === 'number' ? { white: Math.max(0, Math.min(100, patch.white)) } : {}),
     ...(typeof patch.glow === 'number' ? { glow: Math.max(0, Math.min(100, patch.glow)) } : {}),
     ...(typeof patch.screen === 'string' ? { screen: patch.screen } : {})
   };
 
   let mode = typeof patch.mode === 'string' ? patch.mode : (merged.mode || 'pulse');
 
-  // Coerenza rigorosa tra effetto strobo e potenziometro velocità strobo
   if (typeof patch.strobeSpeed === 'number') {
     if (patch.strobeSpeed > 0) {
       mode = 'strobe';
@@ -147,6 +147,7 @@ app.post('/api/create-show', (req, res) => {
       brightness: 100,
       speed: 50,
       strobeSpeed: 0,
+      white: 0,
       glow: 75
     })
   };
