@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ShineMe Show - Regia</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(255, 0, 170, 0.24), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(0, 255, 213, 0.22), transparent 38%),
+        #070911;
+      color: #f6f8ff;
+      padding: 18px;
+    }
+    .top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding: 16px 18px;
+      border-radius: 20px;
+      background: rgba(16, 20, 34, 0.88);
+      border: 1px solid rgba(255, 0, 170, 0.45);
+      box-shadow: 0 0 28px rgba(255, 0, 170, 0.16);
+    }
+    .brand-fluo {
+      font-size: 0.82rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      font-weight: 900;
+      background: linear-gradient(90deg, #ff1e9e, #00ffd5, #b8ff00);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 2px;
+    }
+    h1 { font-size: 1.35rem; }
+    .badge {
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: #141a2b;
+      border: 1px solid rgba(0, 255, 213, 0.45);
+      color: #7ef9e6;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: rgba(16, 20, 34, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 18px;
+    }
+    h2 { font-size: 1rem; margin-bottom: 12px; color: #e2e8ff; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.78rem; color: #b7c2e0; margin-bottom: 4px; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid #2c3654;
+      background: #0b0e18;
+      color: #fff;
+      font-size: 0.9rem;
+    }
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-weight: 800;
+      cursor: pointer;
+      background: #232b45;
+      color: #fff;
+      font-size: 0.88rem;
+      transition: transform 80ms ease, box-shadow 140ms ease;
+    }
+    button:active { transform: scale(0.97); }
+    button.fluo-btn {
+      background: linear-gradient(135deg, #ff1e9e, #7b2cbf);
+      box-shadow: 0 0 18px rgba(255, 30, 158, 0.35);
+    }
+    button.cyan-btn {
+      background: linear-gradient(135deg, #00e5ff, #00b894);
+      color: #041016;
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.3);
+    }
+    button.danger-btn {
+      width: 100%;
+      margin-top: 2px;
+      background: linear-gradient(135deg, #ff2a5f, #9e0028);
+      box-shadow: 0 0 18px rgba(255, 42, 95, 0.35);
+    }
+    button.active {
+      background: linear-gradient(135deg, #ff1e9e, #ff6b00);
+      box-shadow: 0 0 20px rgba(255, 30, 158, 0.45);
+    }
+    .targets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+    .presets { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+    .preview-box {
+      height: 76px;
+      border-radius: 15px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
+      margin-bottom: 14px;
+      background: radial-gradient(circle, rgba(255,20,147,1) 0%, rgba(255,20,147,0.35) 75%, rgba(0,0,0,0.9) 100%);
+    }
+    .slider-row { margin-bottom: 11px; }
+    .slider-row label { display: flex; justify-content: space-between; font-size: 0.84rem; margin-bottom: 4px; color: #c4cfec; }
+    input[type="range"] { width: 100%; accent-color: #ff1e9e; padding: 0; border: none; background: transparent; }
+    .qr-box {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 16px;
+      background: #0b0e18;
+      border: 1px solid rgba(0, 255, 213, 0.3);
+      text-align: center;
+    }
+    .qr-box img { width: 176px; height: 176px; border-radius: 10px; background: #fff; padding: 6px; margin: 8px auto; display: block; }
+    .join-link { font-size: 0.78rem; color: #7ef9e6; word-break: break-all; margin-top: 6px; }
+    .status-line { font-size: 0.82rem; margin-top: 8px; color: #ffd166; line-height: 1.4; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(3, 5, 11, 0.86);
+      backdrop-filter: blur(5px);
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: #121728;
+      border: 1px solid rgba(255, 42, 95, 0.65);
+      border-radius: 22px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 0 36px rgba(255, 42, 95, 0.3);
+    }
+    .modal-title { font-size: 1.2rem; font-weight: 900; margin: 6px 0 8px; }
+    .modal-desc { font-size: 0.88rem; color: #cbd5f0; line-height: 1.45; margin-bottom: 14px; }
+    .modal-error { font-size: 0.82rem; color: #ff6b93; min-height: 18px; margin-bottom: 10px; font-weight: 700; }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-cancel { background: #262e47; color: #fff; }
+    .btn-confirm-end { background: linear-gradient(135deg, #ff2a5f, #b5002d); color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div>
+      <div class="brand-fluo">ShineMe Show</div>
+      <h1>Regia Luci &amp; Gestione Serate</h1>
+    </div>
+    <span id="conn-status" class="badge">Connessione...</span>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>1. Serata, Codice Scadenza &amp; Orario di Fine</h2>
+
+      <div class="field">
+        <label>Serate attive sul server</label>
+        <select id="event-select" onchange="selectExistingEvent()"></select>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label>Codice Serata (pubblico)</label>
+          <input id="event-code-input" type="text" value="SERATA-DEMO" />
+        </div>
+        <div class="field">
+          <label>Codice Scadenza Show</label>
+          <input id="expiry-code-input" type="text" value="SCAD-DEMO-01" />
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label>Codice Regia (sicurezza)</label>
+          <input id="regia-pin-input" type="password" value="1234" />
+        </div>
+        <div class="field">
+          <label>Orario di fine evento</label>
+          <input id="end-time-input" type="time" value="04:00" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Scena per QR pubblico</label>
+        <select id="qr-scene-select" onchange="refreshQr()">
+          <option value="a">Scena A</option>
+          <option value="b">Scena B</option>
+        </select>
+      </div>
+
+      <div class="row-2">
+        <button class="fluo-btn" onclick="createOrActivateEvent()">Crea / Attiva Serata</button>
+        <button class="cyan-btn" onclick="updateEndTimeOnly()">Aggiorna Fine Evento</button>
+      </div>
+
+      <button class="danger-btn" onclick="openEndShowModal()">Termina Ora (End Show)</button>
+
+      <div id="event-expiry-info" class="status-line">Orario di fine in caricamento...</div>
+
+      <div class="qr-box">
+        <div style="font-weight:800; font-size:0.9rem;">QR Code Ingresso Pubblico (ShineMe Show)</div>
+        <img id="qr-img" alt="QR Code Ingresso Serata" />
+        <div id="join-url-text" class="join-link"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Destinazione &amp; Preset Rapidi</h2>
+      <div class="targets">
+        <button id="t-sceneA" class="active" onclick="setTarget('sceneA')">Scena A</button>
+        <button id="t-sceneB" onclick="setTarget('sceneB')">Scena B</button>
+        <button id="t-both" onclick="setTarget('both')">Entrambe</button>
+      </div>
+
+      <div id="live-preview" class="preview-box">SHINEME SHOW FLUO</div>
+
+      <div class="presets">
+        <button style="background:#ff1493" onclick="sendPreset(255, 20, 147, 255, 0, 'solid')">Fluo Pink</button>
+        <button style="background:#00f5d4; color:#041016" onclick="sendPreset(0, 245, 212, 255, 0, 'pulse')">Cyber Mint Pulse</button>
+        <button style="background:#b8ff00; color:#091103" onclick="sendPreset(184, 255, 0, 255, 140, 'solid')">Acid Lime Strobe</button>
+        <button style="background:#9d4edd" onclick="sendPreset(157, 78, 221, 255, 0, 'pulse')">Ultra Violet</button>
+        <button style="background:#ffffff; color:#070911" onclick="sendPreset(255, 255, 255, 255, 220, 'solid')">White Flash</button>
+        <button style="background:#262d42" onclick="sendPreset(0, 0, 0, 0, 0, 'solid')">Blackout</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3. Controllo Fine</h2>
+      <div class="slider-row">
+        <label><span>Rosso (R)</span><span id="val-r">255</span></label>
+        <input id="r" type="range" min="0" max="255" value="255" oninput="sendFromSliders()" />
+      </div>
+      <div class="slider-row">
+        <label><span>Verde (G)</span><span id="val-g">20</span></label>
+        <input id="g" type="range" min="0" max="255" value="20" oninput="sendFromSliders()" />
+      </div>
+      <div class="slider-row">
+        <label><span>Blu (B)</span><span id="val-b">147</span></label>
+        <input id="b" type="range" min="0" max="255" value="147" oninput="sendFromSliders()" />
+      </div>
+      <div class="slider-row">
+        <label><span>Luminosità (Dimmer)</span><span id="val-dimmer">255</span></label>
+        <input id="dimmer" type="range" min="0" max="255" value="255" oninput="sendFromSliders()" />
+      </div>
+      <div class="slider-row">
+        <label><span>Strobo</span><span id="val-strobe">0</span></label>
+        <input id="strobe" type="range" min="0" max="255" value="0" oninput="sendFromSliders()" />
+      </div>
+      <div class="slider-row">
+        <label><span>Modalità</span></label>
+        <select id="mode" onchange="sendFromSliders()">
+          <option value="solid">Colore Pieno (Solid)</option>
+          <option value="pulse">Pulsazione (Pulse)</option>
+        </select>
+      </div>
+      <div id="feedback-msg" class="status-line"></div>
+    </div>
+  </div>
+
+  <div id="end-show-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="end-modal-title">
+    <div class="modal-card">
+      <div class="brand-fluo">ShineMe Show</div>
+      <div id="end-modal-title" class="modal-title">Chiudi Serata in Anticipo</div>
+      <p id="end-modal-desc" class="modal-desc">
+        Inserisci manualmente il Codice Regia per confermare la chiusura immediata della serata.
+      </p>
+      <div class="field" style="text-align:left;">
+        <label>Codice Regia</label>
+        <input id="confirm-regia-input" type="password" autocomplete="off" placeholder="Digita il codice regia" />
+      </div>
+      <div id="modal-error-msg" class="modal-error"></div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeEndShowModal()">Annulla</button>
+        <button class="btn-confirm-end" onclick="confirmEndShowNow()">Conferma Chiusura</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let target = 'sceneA';
+    let ws = null;
+    let awaitingEndShowResult = false;
+
+    function getActiveEventCode() {
+      const raw = document.getElementById('event-code-input').value || 'SERATA-DEMO';
+      return raw.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 24) || 'SERATA-DEMO';
+    }
+
+    function getExpiryCodeValue() {
+      const raw = document.getElementById('expiry-code-input').value || '';
+      return raw.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 24);
+    }
+
+    function buildJoinUrl() {
+      const code = encodeURIComponent(getActiveEventCode());
+      const scene = encodeURIComponent(document.getElementById('qr-scene-select').value || 'a');
+      return `${window.location.origin}/join?event=${code}&scene=${scene}`;
+    }
+
+    function refreshQr() {
+      const joinUrl = buildJoinUrl();
+      document.getElementById('join-url-text').textContent = joinUrl;
+      const qrApi = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&data=${encodeURIComponent(joinUrl)}`;
+      document.getElementById('qr-img').src = qrApi;
+    }
+
+    function setFeedback(text, isError = false) {
+      const el = document.getElementById('feedback-msg');
+      el.textContent = text;
+      el.style.color = isError ? '#ff5c8a' : '#7ef9e6';
+    }
+
+    function updateExpiryDisplay(ev) {
+      const el = document.getElementById('event-expiry-info');
+      if (!ev || !ev.expiresAt) {
+        el.textContent = '';
+        return;
+      }
+
+      const endFormatted = new Date(ev.expiresAt).toLocaleString('it-IT', {
+        day: '2-digit',
+        month: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      const codeTag = ev.expiryCode ? ` · Cod. scadenza: ${ev.expiryCode}` : '';
+
+      if (ev.expired || Date.now() > ev.expiresAt) {
+        el.textContent = `Serata TERMINATA / SCADUTA (chiusura: ${endFormatted})${codeTag}. Imposta un nuovo orario di fine o crea una nuova serata.`;
+        el.style.color = '#ff5c8a';
+      } else {
+        el.textContent = `Serata ATTIVA — Fine evento: ${endFormatted}${codeTag}`;
+        el.style.color = '#b8ff00';
+      }
+    }
+
+    function openEndShowModal() {
+      const code = getActiveEventCode();
+      const pinInput = document.getElementById('confirm-regia-input');
+      document.getElementById('end-modal-desc').textContent =
+        `Digita manualmente il Codice Regia per chiudere subito la serata "${code}".`;
+      document.getElementById('modal-error-msg').textContent = '';
+      pinInput.value = '';
+      document.getElementById('end-show-modal').classList.add('open');
+      setTimeout(() => pinInput.focus(), 50);
+    }
+
+    function closeEndShowModal() {
+      awaitingEndShowResult = false;
+      document.getElementById('confirm-regia-input').value = '';
+      document.getElementById('modal-error-msg').textContent = '';
+      document.getElementById('end-show-modal').classList.remove('open');
+    }
+
+    function confirmEndShowNow() {
+      const typedPin = document.getElementById('confirm-regia-input').value.trim();
+      const errEl = document.getElementById('modal-error-msg');
+
+      if (!typedPin) {
+        errEl.textContent = 'Inserisci il Codice Regia per procedere.';
+        return;
+      }
+
+      if (!ws || ws.readyState !== WebSocket.OPEN) {
+        errEl.textContent = 'Connessione WebSocket non attiva.';
+        return;
+      }
+
+      awaitingEndShowResult = true;
+      errEl.textContent = '';
+
+      ws.send(JSON.stringify({
+        type: 'end_event_now',
+        eventCode: getActiveEventCode(),
+        regiaPin: typedPin
+      }));
+    }
+
+    function setTarget(nextTarget) {
+      target = nextTarget;
+      ['sceneA', 'sceneB', 'both'].forEach((id) => {
+        document.getElementById('t-' + id).classList.toggle('active', id === target);
+      });
+    }
+
+    function updatePreview(r, g, b, dimmer) {
+      const box = document.getElementById('live-preview');
+      const alpha = Math.max(0.22, dimmer / 255);
+      box.style.background = `radial-gradient(circle at center, rgba(${r}, ${g}, ${b}, ${alpha}) 0%, rgba(${r}, ${g}, ${b}, ${(alpha * 0.35).toFixed(2)}) 72%, rgba(5, 7, 14, 0.92) 100%)`;
+    }
+
+    function pushState(payloadData) {
+      if (!ws || ws.readyState !== WebSocket.OPEN) {
+        setFeedback('WebSocket non connesso.', true);
+        return;
+      }
+      ws.send(JSON.stringify({
+        type: 'ipad_update',
+        eventCode: getActiveEventCode(),
+        pin: document.getElementById('regia-pin-input').value,
+        target,
+        data: payloadData
+      }));
+    }
+
+    function sendPreset(r, g, b, dimmer, strobe, mode) {
+      document.getElementById('r').value = r;
+      document.getElementById('g').value = g;
+      document.getElementById('b').value = b;
+      document.getElementById('dimmer').value = dimmer;
+      document.getElementById('strobe').value = strobe;
+      document.getElementById('mode').value = mode;
+      syncLabels();
+      pushState({ r, g, b, dimmer, strobe, mode });
+    }
+
+    function syncLabels() {
+      ['r', 'g', 'b', 'dimmer', 'strobe'].forEach((k) => {
+        document.getElementById('val-' + k).textContent = document.getElementById(k).value;
+      });
+      updatePreview(
+        Number(document.getElementById('r').value),
+        Number(document.getElementById('g').value),
+        Number(document.getElementById('b').value),
+        Number(document.getElementById('dimmer').value)
+      );
+    }
+
+    function sendFromSliders() {
+      syncLabels();
+      pushState({
+        r: Number(document.getElementById('r').value),
+        g: Number(document.getElementById('g').value),
+        b: Number(document.getElementById('b').value),
+        dimmer: Number(document.getElementById('dimmer').value),
+        strobe: Number(document.getElementById('strobe').value),
+        mode: document.getElementById('mode').value
+      });
+    }
+
+    function createOrActivateEvent() {
+      if (!ws || ws.readyState !== WebSocket.OPEN) return;
+      ws.send(JSON.stringify({
+        type: 'create_event',
+        eventCode: getActiveEventCode(),
+        expiryCode: getExpiryCodeValue(),
+        regiaPin: document.getElementById('regia-pin-input').value,
+        endTime: document.getElementById('end-time-input').value
+      }));
+      refreshQr();
+    }
+
+    function updateEndTimeOnly() {
+      if (!ws || ws.readyState !== WebSocket.OPEN) return;
+      ws.send(JSON.stringify({
+        type: 'update_end_time',
+        eventCode: getActiveEventCode(),
+        expiryCode: getExpiryCodeValue(),
+        regiaPin: document.getElementById('regia-pin-input').value,
+        endTime: document.getElementById('end-time-input').value
+      }));
+    }
+
+    function selectExistingEvent() {
+      const select = document.getElementById('event-select');
+      const chosen = select.value;
+      if (!chosen || !ws || ws.readyState !== WebSocket.OPEN) return;
+      document.getElementById('event-code-input').value = chosen;
+      ws.send(JSON.stringify({
+        type: 'subscribe_event',
+        eventCode: chosen
+      }));
+      refreshQr();
+    }
+
+    function renderEventsDropdown(list) {
+      const select = document.getElementById('event-select');
+      const active = getActiveEventCode();
+      select.innerHTML = '';
+      list.forEach((item) => {
+        const opt = document.createElement('option');
+        opt.value = item.eventCode;
+        const fineTxt = item.endTime ? ` · fine ${item.endTime}` : '';
+        opt.textContent = item.expired
+          ? `${item.eventCode}${fineTxt} (TERMINATA/SCADUTA)`
+          : `${item.eventCode}${fineTxt} (ATTIVA)`;
+        if (item.eventCode === active) opt.selected = true;
+        select.appendChild(opt);
+      });
+    }
+
+    function connect() {
+      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      ws = new WebSocket(`${protocol}//${window.location.host}`);
+
+      ws.onopen = () => {
+        document.getElementById('conn-status').textContent = 'CONNESSO';
+        ws.send(JSON.stringify({
+          type: 'subscribe_event',
+          eventCode: getActiveEventCode()
+        }));
+      };
+
+      ws.onmessage = (event) => {
+        try {
+          const msg = JSON.parse(event.data);
+          if (msg.type === 'events_list' && Array.isArray(msg.events)) {
+            renderEventsDropdown(msg.events);
+          } else if (msg.type === 'event_state' && msg.event) {
+            if (msg.event.eventCode === getActiveEventCode()) {
+              if (msg.event.expiryCode) {
+                document.getElementById('expiry-code-input').value = msg.event.expiryCode;
+              }
+              if (msg.event.endTime) {
+                document.getElementById('end-time-input').value = msg.event.endTime;
+              }
+              updateExpiryDisplay(msg.event);
+            }
+          } else if (msg.type === 'event_created' && msg.event) {
+            document.getElementById('event-code-input').value = msg.event.eventCode;
+            if (msg.event.expiryCode) {
+              document.getElementById('expiry-code-input').value = msg.event.expiryCode;
+            }
+            if (msg.event.endTime) {
+              document.getElementById('end-time-input').value = msg.event.endTime;
+            }
+            updateExpiryDisplay(msg.event);
+            refreshQr();
+            setFeedback(`Serata ${msg.event.eventCode} pronta (fine ${msg.event.endTime || ''}).`);
+          } else if (msg.type === 'event_ended' && msg.event) {
+            closeEndShowModal();
+            updateExpiryDisplay(msg.event);
+            setFeedback(`Serata ${msg.event.eventCode} terminata in anticipo con Codice Regia.`, true);
+          } else if (msg.type === 'auth_error') {
+            if (awaitingEndShowResult) {
+              awaitingEndShowResult = false;
+              document.getElementById('modal-error-msg').textContent =
+                msg.message || 'Codice regia errato.';
+            } else {
+              setFeedback(msg.message || 'Errore di autorizzazione.', true);
+            }
+          }
+        } catch (_) {}
+      };
+
+      ws.onclose = () => {
+        document.getElementById('conn-status').textContent = 'RICONNESSIONE...';
+        setTimeout(connect, 1500);
+      };
+    }
+
+    document.getElementById('confirm-regia-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') confirmEndShowNow();
+    });
+    document.getElementById('event-code-input').addEventListener('input', refreshQr);
+    syncLabels();
+    refreshQr();
+    connect();
+  </script>
+</body>
+</html>

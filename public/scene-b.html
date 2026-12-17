@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ShineMe Show - Scena B</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #020308;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    #stage {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 46%, rgb(0, 245, 212) 0%, rgba(0, 245, 212, 0.42) 52%, rgb(3, 4, 10) 96%);
+      transition: opacity 40ms linear;
+    }
+    #overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      text-align: center;
+      color: #fff;
+      background:
+        radial-gradient(circle at 50% 30%, rgba(0, 255, 213, 0.26), transparent 55%),
+        radial-gradient(circle at 50% 80%, rgba(255, 30, 158, 0.22), transparent 55%),
+        rgba(6, 7, 14, 0.94);
+    }
+    #overlay.hidden { display: none; }
+    .brand-fluo {
+      font-size: 1rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      font-weight: 900;
+      background: linear-gradient(90deg, #00ffd5, #ff1e9e, #b8ff00);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 12px rgba(0, 255, 213, 0.55));
+    }
+    #start-btn {
+      margin-top: 8px;
+      padding: 17px 30px;
+      font-size: 1.02rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #00ffd5, #ff1e9e);
+      color: #05070e;
+      cursor: pointer;
+      box-shadow: 0 0 26px rgba(0, 255, 213, 0.5), 0 0 26px rgba(255, 30, 158, 0.35);
+    }
+    #tag {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      z-index: 5;
+      font-size: 0.68rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.42);
+      color: rgba(255, 255, 255, 0.78);
+      pointer-events: none;
+    }
+    #expired-banner {
+      display: none;
+      margin-top: 8px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(255, 46, 99, 0.2);
+      border: 1px solid rgba(255, 46, 99, 0.6);
+      color: #ff9bb5;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <div id="tag">SHINEME SHOW · SCENA B</div>
+  <div id="overlay">
+    <div class="brand-fluo">ShineMe Show</div>
+    <h1>Scena B</h1>
+    <p id="event-label" style="font-size:0.82rem; color:#7ef9e6; font-weight:700;">Serata: in collegamento...</p>
+    <p style="max-width:320px; font-size:0.88rem; opacity:0.84; line-height:1.45;">
+      Tocca per attivare lo schermo intero e sincronizzarti con la serata. Possono esserci luci lampeggianti.
+    </p>
+    <div id="expired-banner">Questa serata è terminata o scaduta.</div>
+    <button id="start-btn">ENTRA IN SHINEME SHOW</button>
+  </div>
+
+  <script>
+    const SCENE_KEY = 'sceneB';
+    const params = new URLSearchParams(window.location.search);
+    const EVENT_CODE = (params.get('event') || 'SERATA-DEMO').trim().toUpperCase();
+
+    const stage = document.getElementById('stage');
+    const overlay = document.getElementById('overlay');
+    const startBtn = document.getElementById('start-btn');
+    const eventLabel = document.getElementById('event-label');
+    const expiredBanner = document.getElementById('expired-banner');
+
+    eventLabel.textContent = `Serata: ${EVENT_CODE}`;
+
+    let wakeLock = null;
+    let strobeTimer = null;
+    let pulseTimer = null;
+    let strobeVisible = true;
+    let pulseFactor = 1;
+    let isExpired = false;
+    let sceneData = { r: 0, g: 245, b: 212, dimmer: 255, strobe: 0, mode: 'pulse' };
+
+    async function keepAwake() {
+      if ('wakeLock' in navigator) {
+        try { wakeLock = await navigator.wakeLock.request('screen'); } catch (_) {}
+      }
+      if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+        try { await document.documentElement.requestFullscreen(); } catch (_) {}
+      }
+    }
+
+    startBtn.addEventListener('click', async () => {
+      overlay.classList.add('hidden');
+      await keepAwake();
+      render();
+    });
+
+    function render() {
+      if (strobeTimer) { clearInterval(strobeTimer); strobeTimer = null; }
+      if (pulseTimer) { clearInterval(pulseTimer); pulseTimer = null; }
+
+      if (isExpired) {
+        stage.style.background = '#020308';
+        stage.style.opacity = '1';
+        return;
+      }
+
+      const { r, g, b } = sceneData;
+      const baseOpacity = sceneData.dimmer / 255;
+
+      stage.style.background = `radial-gradient(circle at 50% 46%, rgb(${r}, ${g}, ${b}) 0%, rgba(${r}, ${g}, ${b}, 0.42) 52%, rgb(3, 4, 10) 96%)`;
+
+      if (sceneData.strobe > 0) {
+        const ms = Math.max(45, Math.round(400 - (sceneData.strobe / 255) * 355));
+        strobeTimer = setInterval(() => {
+          strobeVisible = !strobeVisible;
+          stage.style.opacity = strobeVisible ? String(baseOpacity) : '0';
+        }, ms);
+        return;
+      }
+
+      if (sceneData.mode === 'pulse') {
+        let phase = 0;
+        pulseTimer = setInterval(() => {
+          phase += 0.14;
+          pulseFactor = 0.35 + 0.65 * ((Math.sin(phase) + 1) / 2);
+          stage.style.opacity = String(baseOpacity * pulseFactor);
+        }, 40);
+        return;
+      }
+
+      stage.style.opacity = String(baseOpacity);
+    }
+
+    function connect() {
+      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const ws = new WebSocket(`${protocol}//${window.location.host}`);
+
+      ws.onopen = () => {
+        ws.send(JSON.stringify({ type: 'subscribe_event', eventCode: EVENT_CODE }));
+      };
+
+      ws.onmessage = (event) => {
+        try {
+          const msg = JSON.parse(event.data);
+          if (msg.type === 'event_state' && msg.event && msg.event.eventCode === EVENT_CODE) {
+            isExpired = Boolean(msg.event.expired);
+            expiredBanner.style.display = isExpired ? 'block' : 'none';
+            if (msg.event.scenes && msg.event.scenes[SCENE_KEY]) {
+              sceneData = msg.event.scenes[SCENE_KEY];
+            }
+            render();
+          }
+        } catch (_) {}
+      };
+
+      ws.onclose = () => setTimeout(connect, 1500);
+    }
+
+    connect();
+  </script>
+</body>
+</html>
