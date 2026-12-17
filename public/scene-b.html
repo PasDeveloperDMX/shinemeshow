@@ -131,9 +131,15 @@
     }
 
     @keyframes rainbowHueSmooth {
-      0% { filter: hue-rotate(0deg) brightness(var(--fx-glow)) saturate(var(--fx-saturate)); }
-      50% { filter: hue-rotate(180deg) brightness(var(--fx-glow)) saturate(var(--fx-saturate)); }
-      100% { filter: hue-rotate(360deg) brightness(var(--fx-glow)) saturate(var(--fx-saturate)); }
+      0% {
+        filter: hue-rotate(0deg) brightness(var(--fx-glow)) saturate(var(--fx-saturate));
+      }
+      50% {
+        filter: hue-rotate(180deg) brightness(var(--fx-glow)) saturate(var(--fx-saturate));
+      }
+      100% {
+        filter: hue-rotate(360deg) brightness(var(--fx-glow)) saturate(var(--fx-saturate));
+      }
     }
 
     #endedScreen {
@@ -158,14 +164,16 @@
     <div class="card">
       <h1 style="margin:0 0 8px;">SHINEME SHOW</h1>
       <p style="color:#c5d2f7; margin:0 0 18px;">
-        Scansiona il QR code oppure inserisci il codice serata per entrare.
+        Inserisci il codice serata oppure apri la fotocamera, inquadra il QR e catturalo per analizzarlo.
       </p>
 
       <input id="codeInput" type="text" placeholder="Codice serata (es. CONCERTO01)" />
       <button id="joinBtn" type="button" class="btn btn-primary">Entra nello show</button>
-      <button id="startCamBtn" type="button" class="btn btn-outline">Scansiona QR con fotocamera</button>
+      <button id="startCamBtn" type="button" class="btn btn-outline">Apri fotocamera QR</button>
+      <button id="captureQrBtn" type="button" class="btn btn-outline hidden">Scatta e analizza QR</button>
 
       <video id="qrVideo" class="hidden" playsinline></video>
+      <canvas id="captureCanvas" class="hidden"></canvas>
       <div id="joinStatus" style="margin-top:12px; color:#ffd166; font-size:0.92rem;"></div>
     </div>
   </section>
@@ -178,7 +186,7 @@
       <span class="ended-pill">EVENTO CONCLUSO</span>
       <h1 style="margin:0 0 10px;">Show terminato</h1>
       <p style="color:#c5d2f7; line-height:1.5; margin:0 0 18px;">
-        Grazie per aver illuminato la serata con <strong>ShineMe Show</strong>.
+        Grazie per aver illuminato la serata con <strong>ShineMe Show</strong>. Le luci dello show sono ora disattivate.
       </p>
       <button id="backToJoinBtn" type="button" class="btn btn-outline">Torna all'ingresso</button>
     </div>
@@ -193,7 +201,9 @@
     const codeInput = document.getElementById('codeInput');
     const joinBtn = document.getElementById('joinBtn');
     const startCamBtn = document.getElementById('startCamBtn');
+    const captureQrBtn = document.getElementById('captureQrBtn');
     const qrVideo = document.getElementById('qrVideo');
+    const captureCanvas = document.getElementById('captureCanvas');
     const joinStatus = document.getElementById('joinStatus');
     const backToJoinBtn = document.getElementById('backToJoinBtn');
 
@@ -216,16 +226,38 @@
         camStream = null;
       }
       qrVideo.classList.add('hidden');
+      captureQrBtn.classList.add('hidden');
     }
 
     function computeEffectiveColor(lightState) {
-      const whitePct = Math.max(0, Math.min(100, lightState.white ?? 0));
-      if (whitePct > 0) {
-        return '#FFFFFF';
-      }
-      return THIS_SCENE === 'scene-b'
+      const baseColor = THIS_SCENE === 'scene-b'
         ? (lightState.secondaryColor || lightState.color || '#FF4FD8')
         : (lightState.color || '#00E5FF');
+      const whitePct = Math.max(0, Math.min(100, lightState.white ?? 0));
+
+      if (whitePct >= 100 && String(baseColor).toUpperCase() === '#FFFFFF') {
+        return '#FFFFFF';
+      }
+
+      let r = 0, g = 229, b = 255;
+      const hexMatch = String(baseColor).trim().match(/^#?([0-9a-fA-F]{6})$/);
+      const rgbMatch = String(baseColor).trim().match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+      if (hexMatch) {
+        const n = parseInt(hexMatch[1], 16);
+        r = (n >> 16) & 255;
+        g = (n >> 8) & 255;
+        b = n & 255;
+      } else if (rgbMatch) {
+        r = Number(rgbMatch[1]);
+        g = Number(rgbMatch[2]);
+        b = Number(rgbMatch[3]);
+      }
+
+      const t = whitePct / 100;
+      const mr = Math.round(r + (255 - r) * t);
+      const mg = Math.round(g + (255 - g) * t);
+      const mb = Math.round(b + (255 - b) * t);
+      return `rgb(${mr}, ${mg}, ${mb})`;
     }
 
     function applyLightState(lightState = {}) {
@@ -253,18 +285,13 @@
       const whitePct = Math.max(0, Math.min(100, lightState.white ?? 0));
       const glowPct = Math.max(0, Math.min(100, lightState.glow ?? 75));
       const mode = lightState.mode || 'pulse';
-      const isWhiteActive = whitePct > 0;
       const effectiveColor = computeEffectiveColor(lightState);
 
       const rainbowCycleSec = (28 - ((speedPct - 1) / 99) * 25.8).toFixed(2);
       const strobeSeconds = (0.8 - (Math.max(1, strobePct) / 100) * 0.72).toFixed(2);
-      const glowFactor = isWhiteActive
-        ? (1.1 + (whitePct / 100) * 0.45).toFixed(2)
-        : (0.95 + (glowPct / 100) * 0.55).toFixed(2);
-      const satFactor = isWhiteActive ? '0' : (0.95 + (glowPct / 100) * 0.45).toFixed(2);
-      const opacityVal = isWhiteActive
-        ? Math.max(0.25, whitePct / 100)
-        : (brightnessPct === 0 ? 0.08 : Math.max(0.15, brightnessPct / 100));
+      const glowFactor = (0.95 + (glowPct / 100) * 0.55).toFixed(2);
+      const satFactor = whitePct > 50 ? '1' : (0.95 + (glowPct / 100) * 0.45).toFixed(2);
+      const opacityVal = brightnessPct === 0 ? 0.08 : Math.max(0.15, brightnessPct / 100);
 
       activeLightScreen.style.setProperty('--rainbow-cycle', `${rainbowCycleSec}s`);
       activeLightScreen.style.setProperty('--strobe-speed', `${strobeSeconds}s`);
@@ -276,21 +303,21 @@
       activeLightScreen.style.backgroundImage = 'none';
       activeLightScreen.style.backgroundColor = effectiveColor;
 
-      if (isWhiteActive) {
-        if (mode === 'strobe' && strobePct > 0) activeLightScreen.classList.add('strobe-anim');
-        return;
+      if (mode === 'rainbow') {
+        activeLightScreen.classList.add('rainbow-smooth-anim');
+      } else if (mode === 'pulse') {
+        activeLightScreen.classList.add('pulse-anim');
+      } else if (mode === 'strobe' && strobePct > 0) {
+        activeLightScreen.classList.add('strobe-anim');
+      } else if (mode === 'wave') {
+        activeLightScreen.classList.add('wave-anim');
       }
-
-      if (mode === 'rainbow') activeLightScreen.classList.add('rainbow-smooth-anim');
-      else if (mode === 'pulse') activeLightScreen.classList.add('pulse-anim');
-      else if (mode === 'strobe' && strobePct > 0) activeLightScreen.classList.add('strobe-anim');
-      else if (mode === 'wave') activeLightScreen.classList.add('wave-anim');
     }
 
     async function tryJoinWithCode(rawCode) {
       const code = String(rawCode || '').trim().toUpperCase();
       if (!code) {
-        joinStatus.textContent = 'Inserisci o scansiona un codice serata.';
+        joinStatus.textContent = 'Inserisci o inquadra un codice serata.';
         return;
       }
 
@@ -312,13 +339,46 @@
       applyLightState(status.lightState);
     }
 
-    function extractCodeFromQrValue(rawValue) {
+    function extractCodeFromPayload(rawValue) {
       try {
         const parsed = new URL(rawValue);
         return parsed.searchParams.get('event') || parsed.searchParams.get('code') || rawValue;
       } catch (_) {
         const m = String(rawValue || '').match(/[?&](?:event|code)=([^&]+)/i);
         return m ? decodeURIComponent(m[1]) : rawValue;
+      }
+    }
+
+    async function analyzeCapturedFrame() {
+      if (!qrVideo || qrVideo.readyState < 2) {
+        joinStatus.textContent = 'Attendi che il video della fotocamera sia visibile prima di scattare.';
+        return;
+      }
+
+      const w = qrVideo.videoWidth || 640;
+      const h = qrVideo.videoHeight || 480;
+      captureCanvas.width = w;
+      captureCanvas.height = h;
+      const ctx = captureCanvas.getContext('2d');
+      ctx.drawImage(qrVideo, 0, 0, w, h);
+
+      if ('BarcodeDetector' in window) {
+        try {
+          const detector = new BarcodeDetector({ formats: ['qr_code'] });
+          const codes = await detector.detect(captureCanvas);
+          if (codes && codes.length > 0 && codes[0].rawValue) {
+            const extracted = extractCodeFromPayload(codes[0].rawValue).trim().toUpperCase();
+            codeInput.value = extracted;
+            joinStatus.textContent = `QR letto: ${extracted}`;
+            await tryJoinWithCode(extracted);
+            return;
+          }
+          joinStatus.textContent = 'Nessun QR rilevato nello scatto: avvicina il telefono al QR e riprova.';
+        } catch (_) {
+          joinStatus.textContent = 'Analisi immagine non riuscita: inserisci il codice serata qui sopra.';
+        }
+      } else {
+        joinStatus.textContent = 'Questo browser non supporta la lettura QR da foto: inserisci il codice serata qui sopra.';
       }
     }
 
@@ -329,14 +389,11 @@
       showOnly(joinScreen);
     });
 
+    captureQrBtn.addEventListener('click', analyzeCapturedFrame);
+
     startCamBtn.addEventListener('click', async () => {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        joinStatus.textContent = 'Fotocamera non disponibile: inserisci il codice serata.';
-        return;
-      }
-
-      if (!('BarcodeDetector' in window)) {
-        joinStatus.textContent = 'Usa la fotocamera del telefono per inquadrare il QR (aprirà il link con il codice automaticamente) oppure scrivi il codice qui sopra.';
+        joinStatus.textContent = 'Fotocamera non disponibile su questo browser: inserisci il codice a mano.';
         return;
       }
 
@@ -347,22 +404,25 @@
         });
         qrVideo.srcObject = camStream;
         qrVideo.classList.remove('hidden');
+        captureQrBtn.classList.remove('hidden');
         await qrVideo.play();
-        joinStatus.textContent = 'Inquadra il QR code...';
+        joinStatus.textContent = 'Inquadra il QR e premi "Scatta e analizza QR".';
 
-        const detector = new BarcodeDetector({ formats: ['qr_code'] });
-        scanInterval = setInterval(async () => {
-          if (qrVideo.readyState !== 4) return;
-          try {
-            const barcodes = await detector.detect(qrVideo);
-            if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
-              const extractedCode = extractCodeFromQrValue(barcodes[0].rawValue).trim().toUpperCase();
-              codeInput.value = extractedCode;
-              await tryJoinWithCode(extractedCode);
-            }
-          } catch (_) {}
-        }, 400);
-      } catch (_) {
+        if ('BarcodeDetector' in window) {
+          const detector = new BarcodeDetector({ formats: ['qr_code'] });
+          scanInterval = setInterval(async () => {
+            if (qrVideo.readyState !== 4) return;
+            try {
+              const barcodes = await detector.detect(qrVideo);
+              if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
+                const extractedCode = extractCodeFromPayload(barcodes[0].rawValue).trim().toUpperCase();
+                codeInput.value = extractedCode;
+                await tryJoinWithCode(extractedCode);
+              }
+            } catch (_) {}
+          }, 500);
+        }
+      } catch (err) {
         joinStatus.textContent = 'Permesso fotocamera negato o non disponibile.';
       }
     });
