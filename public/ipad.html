@@ -615,9 +615,9 @@
       <div class="rgb-panel">
         <div class="rgb-header">
           <div>
-            <h3 style="margin:0;">Mixer RGB + Bianco</h3>
+            <h3 style="margin:0;">Mixer RGB + Bianco (indipendente)</h3>
             <span style="color:var(--muted); font-size:0.86rem;">
-              Durante Rainbow i potenziometri R, G e B si muovono in autonomia seguendo la transizione cromatica
+              Bianco (W) è un canale a parte: se maggiore di 0% rende lo schermo bianco brillante; se a 0% usa R, G e B
             </span>
           </div>
           <div class="rgb-preview-pill">
@@ -849,26 +849,25 @@
       };
     }
 
-    function mixWithWhite(r, g, b, whitePct) {
-      const t = Math.max(0, Math.min(100, whitePct)) / 100;
-      return {
-        r: Math.round(r + (255 - r) * t),
-        g: Math.round(g + (255 - g) * t),
-        b: Math.round(b + (255 - b) * t)
-      };
-    }
-
+    // Bianco W indipendente: non somma o altera R, G, B
     function updateRgbUi(r, g, b, w) {
       rVal.textContent = String(r);
       gVal.textContent = String(g);
       bVal.textContent = String(b);
       wVal.textContent = `${w}%`;
-      const mixed = mixWithWhite(r, g, b, w);
-      const cssRgb = `rgb(${mixed.r}, ${mixed.g}, ${mixed.b})`;
-      rgbSwatch.style.backgroundColor = cssRgb;
-      rgbSwatch.style.boxShadow = `0 0 14px ${cssRgb}`;
-      rgbReadout.textContent = `RGB(${mixed.r}, ${mixed.g}, ${mixed.b}) • W ${w}%`;
-      return cssRgb;
+
+      const rgbCss = `rgb(${r}, ${g}, ${b})`;
+      if (w > 0) {
+        const lum = Math.round(165 + (w / 100) * 90);
+        const whiteCss = `rgb(${lum}, ${lum}, ${lum})`;
+        rgbSwatch.style.backgroundColor = whiteCss;
+        rgbSwatch.style.boxShadow = `0 0 ${8 + Math.round((w / 100) * 16)}px #ffffff`;
+      } else {
+        rgbSwatch.style.backgroundColor = rgbCss;
+        rgbSwatch.style.boxShadow = `0 0 14px ${rgbCss}`;
+      }
+      rgbReadout.textContent = `RGB(${r}, ${g}, ${b}) • W ${w}%`;
+      return rgbCss;
     }
 
     function stopAutonomousRainbow() {
@@ -1148,6 +1147,8 @@
         gPot.value = rgb.g;
         bPot.value = rgb.b;
         updateRgbUi(rgb.r, rgb.g, rgb.b, w);
+      } else {
+        updateRgbUi(Number(rPot.value), Number(gPot.value), Number(bPot.value), w);
       }
 
       document.querySelectorAll('.scene-btn').forEach((btn) => {
@@ -1288,20 +1289,32 @@
       pushLightPatch({ blackout: nextBlackout });
     });
 
-    function handleRgbOrWhiteChange() {
+    // Quando muovi R, G o B, se avevi alzato il Bianco lo riporta a 0 così il colore RGB è ben visibile
+    function handleRgbChange() {
+      const r = Number(rPot.value);
+      const g = Number(gPot.value);
+      const b = Number(bPot.value);
+      const w = 0;
+      wPot.value = 0;
+      const rgbCss = updateRgbUi(r, g, b, w);
+      const nextMode = effectSelect.value === 'rainbow' ? 'pulse' : effectSelect.value;
+      pushLightPatch({ color: rgbCss, white: 0, mode: nextMode, strobeSpeed: 0 });
+    }
+
+    // Il potenziometro Bianco (W) è indipendente da R, G e B
+    function handleWhiteChange() {
       const r = Number(rPot.value);
       const g = Number(gPot.value);
       const b = Number(bPot.value);
       const w = Number(wPot.value);
-      const mixedColor = updateRgbUi(r, g, b, w);
-      const nextMode = effectSelect.value === 'rainbow' ? 'pulse' : effectSelect.value;
-      pushLightPatch({ color: mixedColor, white: w, mode: nextMode, strobeSpeed: 0 });
+      updateRgbUi(r, g, b, w);
+      pushLightPatch({ white: w });
     }
 
-    rPot.addEventListener('input', handleRgbOrWhiteChange);
-    gPot.addEventListener('input', handleRgbOrWhiteChange);
-    bPot.addEventListener('input', handleRgbOrWhiteChange);
-    wPot.addEventListener('input', handleRgbOrWhiteChange);
+    rPot.addEventListener('input', handleRgbChange);
+    gPot.addEventListener('input', handleRgbChange);
+    bPot.addEventListener('input', handleRgbChange);
+    wPot.addEventListener('input', handleWhiteChange);
 
     document.querySelectorAll('.scene-btn').forEach((btn) => {
       btn.addEventListener('click', () => pushLightPatch({ targetScene: btn.dataset.scene }));
@@ -1314,8 +1327,9 @@
         const val = currentStrobe > 0 ? currentStrobe : 55;
         pushLightPatch({ mode: 'strobe', strobeSpeed: val });
       } else if (m === 'rainbow') {
+        wPot.value = 0;
         const startRgb = `rgb(${Number(rPot.value)}, ${Number(gPot.value)}, ${Number(bPot.value)})`;
-        pushLightPatch({ mode: 'rainbow', color: startRgb, strobeSpeed: 0 });
+        pushLightPatch({ mode: 'rainbow', color: startRgb, white: 0, strobeSpeed: 0 });
       } else {
         pushLightPatch({ mode: m, strobeSpeed: 0 });
       }
@@ -1353,15 +1367,20 @@
     document.querySelectorAll('.color-btn[data-color]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const isPureWhite = btn.dataset.color.toUpperCase() === '#FFFFFF';
+        if (isPureWhite) {
+          wPot.value = 100;
+          updateRgbUi(Number(rPot.value), Number(gPot.value), Number(bPot.value), 100);
+          pushLightPatch({ white: 100 });
+          return;
+        }
         const rgb = parseColorToRgb(btn.dataset.color);
-        const w = isPureWhite ? 100 : 0;
         rPot.value = rgb.r;
         gPot.value = rgb.g;
         bPot.value = rgb.b;
-        wPot.value = w;
-        updateRgbUi(rgb.r, rgb.g, rgb.b, w);
+        wPot.value = 0;
+        updateRgbUi(rgb.r, rgb.g, rgb.b, 0);
         const nextMode = effectSelect.value === 'rainbow' ? 'pulse' : effectSelect.value;
-        pushLightPatch({ color: btn.dataset.color, white: w, mode: nextMode, strobeSpeed: 0 });
+        pushLightPatch({ color: btn.dataset.color, white: 0, mode: nextMode, strobeSpeed: 0 });
       });
     });
 
