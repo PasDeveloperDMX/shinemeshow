@@ -16,7 +16,6 @@
       --pink: #ff4fd8;
       --ok: #38f29d;
       --warn: #ffd166;
-      --danger: #ff5e7e;
     }
 
     * { box-sizing: border-box; }
@@ -84,22 +83,6 @@
       align-items: center;
       justify-content: flex-end;
       padding-bottom: 14px;
-    }
-
-    .phones-row {
-      display: flex;
-      gap: 10px;
-      align-items: flex-end;
-      margin-bottom: 8px;
-    }
-
-    .phone-dot {
-      width: 13px;
-      height: 23px;
-      border-radius: 4px;
-      background: #ffffff;
-      box-shadow: 0 0 12px var(--cyan), 0 0 22px var(--pink);
-      transform: translateY(var(--lift, 0px));
     }
 
     .brand-name {
@@ -185,10 +168,7 @@
       padding: 13px 18px;
       font-size: 0.96rem;
       font-weight: 700;
-      transition: transform 0.12s ease;
     }
-
-    .btn:active { transform: scale(0.98); }
 
     .btn-launch {
       width: 100%;
@@ -196,7 +176,6 @@
       padding: 15px 20px;
       background: linear-gradient(90deg, var(--cyan), var(--pink));
       color: #080d20;
-      box-shadow: 0 10px 26px rgba(0, 229, 255, 0.25);
     }
 
     .btn-ghost {
@@ -215,14 +194,12 @@
       background: rgba(12, 14, 24, 0.92);
       color: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.35);
-      letter-spacing: 0.04em;
     }
 
     .btn-blackout.active {
       background: #ffffff;
       color: #070912;
       border-color: #ffffff;
-      box-shadow: 0 0 22px rgba(255, 255, 255, 0.65);
     }
 
     .btn-stop {
@@ -285,26 +262,6 @@
       border: 1px solid rgba(255, 255, 255, 0.2);
     }
 
-    input[type="range"].pot-strobe {
-      background: linear-gradient(90deg, rgba(255, 209, 102, 0.35), #ff5e7e);
-    }
-
-    input[type="range"].pot-r {
-      background: linear-gradient(90deg, rgba(255, 65, 95, 0.25), #ff3b5c);
-    }
-
-    input[type="range"].pot-g {
-      background: linear-gradient(90deg, rgba(56, 242, 157, 0.25), #2ec4b6);
-    }
-
-    input[type="range"].pot-b {
-      background: linear-gradient(90deg, rgba(0, 229, 255, 0.25), #3b82f6);
-    }
-
-    input[type="range"].pot-w {
-      background: linear-gradient(90deg, rgba(255, 255, 255, 0.16), #ffffff);
-    }
-
     input[type="range"].pot::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
@@ -313,7 +270,6 @@
       border-radius: 50%;
       background: #ffffff;
       border: 3px solid var(--cyan);
-      box-shadow: 0 0 12px rgba(0, 229, 255, 0.85);
       cursor: pointer;
     }
 
@@ -353,7 +309,6 @@
       border-radius: 50%;
       background: #00e5ff;
       border: 2px solid #ffffff;
-      box-shadow: 0 0 12px #00e5ff;
     }
 
     .scene-row {
@@ -392,7 +347,6 @@
       border-radius: 14px;
       border: 2px solid rgba(255, 255, 255, 0.65);
       cursor: pointer;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
     }
 
     .color-btn.selected {
@@ -404,7 +358,6 @@
       width: auto;
       padding: 0 18px;
       font-weight: 800;
-      letter-spacing: 0.05em;
       color: #080d20;
       background: linear-gradient(90deg, #ff3b5c, #ff9f1c, #ffe600, #2ec4b6, #00e5ff, #8b5cf6, #ff4fd8);
     }
@@ -429,16 +382,7 @@
 
     .modal-bg.open { display: flex; }
 
-    .modal-box {
-      width: 100%;
-      max-width: 430px;
-      background: #182042;
-      border: 1px solid rgba(155, 185, 255, 0.34);
-      border-radius: 22px;
-      padding: 22px;
-    }
-
-    .qr-popup-box {
+    .modal-box, .qr-popup-box {
       width: 100%;
       max-width: 680px;
       background: #182042;
@@ -446,6 +390,8 @@
       border-radius: 22px;
       padding: 24px;
     }
+
+    .modal-box { max-width: 430px; }
 
     .qr-dual-grid {
       display: grid;
@@ -492,20 +438,10 @@
     <section id="setupView" class="panel">
       <div class="hero">
         <div class="hero-box">
-          <div class="phones-row">
-            <div class="phone-dot" style="--lift:-4px;"></div>
-            <div class="phone-dot" style="--lift:-12px;"></div>
-            <div class="phone-dot" style="--lift:-3px;"></div>
-            <div class="phone-dot" style="--lift:-15px;"></div>
-            <div class="phone-dot" style="--lift:-6px;"></div>
-            <div class="phone-dot" style="--lift:-11px;"></div>
-          </div>
           <div class="brand-name">SHINEME SHOW</div>
         </div>
         <h1>Create a new show</h1>
-        <p class="sub">
-          Imposta i codici e l'orario di fine prima di avviare lo show. Puoi anche salvare il QR code come immagine per il pubblico.
-        </p>
+        <p class="sub">Imposta codice programmatore, codice serata e orario di fine.</p>
       </div>
 
       <form id="createShowForm">
@@ -580,34 +516,19 @@
 
       <div class="grid-4" style="margin-top:20px;">
         <div class="fader-card">
-          <div class="fader-top">
-            <span>Luminosità</span>
-            <span id="brightLabel" class="fader-val">100%</span>
-          </div>
+          <div class="fader-top"><span>Luminosità</span><span id="brightLabel" class="fader-val">100%</span></div>
           <input id="brightPot" class="pot" type="range" min="0" max="100" value="100" />
         </div>
-
         <div class="fader-card">
-          <div class="fader-top">
-            <span>Velocità Rainbow</span>
-            <span id="speedLabel" class="fader-val">50%</span>
-          </div>
+          <div class="fader-top"><span>Velocità Rainbow</span><span id="speedLabel" class="fader-val">50%</span></div>
           <input id="speedPot" class="pot" type="range" min="1" max="100" value="50" />
         </div>
-
         <div class="fader-card">
-          <div class="fader-top">
-            <span>Velocità strobo</span>
-            <span id="strobeSpeedLabel" class="fader-val" style="color:#ffd166;">0%</span>
-          </div>
-          <input id="strobeSpeedPot" class="pot pot-strobe" type="range" min="0" max="100" value="0" />
+          <div class="fader-top"><span>Velocità strobo</span><span id="strobeSpeedLabel" class="fader-val">0%</span></div>
+          <input id="strobeSpeedPot" class="pot" type="range" min="0" max="100" value="0" />
         </div>
-
         <div class="fader-card">
-          <div class="fader-top">
-            <span>Bagliore</span>
-            <span id="glowLabel" class="fader-val">75%</span>
-          </div>
+          <div class="fader-top"><span>Bagliore</span><span id="glowLabel" class="fader-val">75%</span></div>
           <input id="glowPot" class="pot" type="range" min="0" max="100" value="75" />
         </div>
       </div>
@@ -615,9 +536,9 @@
       <div class="rgb-panel">
         <div class="rgb-header">
           <div>
-            <h3 style="margin:0;">Mixer RGB + Bianco (indipendente)</h3>
+            <h3 style="margin:0;">Mixer RGB + Bianco</h3>
             <span style="color:var(--muted); font-size:0.86rem;">
-              Bianco (W) è un canale a parte: se maggiore di 0% rende lo schermo bianco brillante; se a 0% usa R, G e B
+              Bianco (W) porta lo schermo a bianco puro indipendente da RGB
             </span>
           </div>
           <div class="rgb-preview-pill">
@@ -628,35 +549,20 @@
 
         <div class="grid-4" style="margin-top:10px;">
           <div>
-            <div class="fader-top">
-              <span>Rosso (R)</span>
-              <span id="rVal" class="fader-val" style="color:#ff5e7e;">0</span>
-            </div>
-            <input id="rPot" class="pot pot-r" type="range" min="0" max="255" value="0" />
+            <div class="fader-top"><span>Rosso (R)</span><span id="rVal" class="fader-val">0</span></div>
+            <input id="rPot" class="pot" type="range" min="0" max="255" value="0" />
           </div>
-
           <div>
-            <div class="fader-top">
-              <span>Verde (G)</span>
-              <span id="gVal" class="fader-val" style="color:#38f29d;">229</span>
-            </div>
-            <input id="gPot" class="pot pot-g" type="range" min="0" max="255" value="229" />
+            <div class="fader-top"><span>Verde (G)</span><span id="gVal" class="fader-val">229</span></div>
+            <input id="gPot" class="pot" type="range" min="0" max="255" value="229" />
           </div>
-
           <div>
-            <div class="fader-top">
-              <span>Blu (B)</span>
-              <span id="bVal" class="fader-val" style="color:#60a5fa;">255</span>
-            </div>
-            <input id="bPot" class="pot pot-b" type="range" min="0" max="255" value="255" />
+            <div class="fader-top"><span>Blu (B)</span><span id="bVal" class="fader-val">255</span></div>
+            <input id="bPot" class="pot" type="range" min="0" max="255" value="255" />
           </div>
-
           <div>
-            <div class="fader-top">
-              <span>Bianco (W)</span>
-              <span id="wVal" class="fader-val" style="color:#ffffff;">0%</span>
-            </div>
-            <input id="wPot" class="pot pot-w" type="range" min="0" max="100" value="0" />
+            <div class="fader-top"><span>Bianco (W)</span><span id="wVal" class="fader-val">0%</span></div>
+            <input id="wPot" class="pot" type="range" min="0" max="100" value="0" />
           </div>
         </div>
       </div>
@@ -698,7 +604,6 @@
           <div id="popupUrlSceneA" class="qr-path-text">—</div>
           <button id="saveQrSceneABtn" type="button" class="btn btn-ghost" style="width:100%;">Salva QR Scena A</button>
         </div>
-
         <div class="qr-scene-card">
           <div style="font-weight:800; color:var(--pink);">SCENA B</div>
           <canvas id="popupQrSceneB" width="164" height="164"></canvas>
@@ -712,9 +617,6 @@
   <div id="timeModal" class="modal-bg">
     <div class="modal-box">
       <h3>Modifica orario di fine</h3>
-      <p class="sub" style="margin-bottom:14px;">
-        Inserisci il codice programmatore per cambiare l'orario di fine dello show in corso.
-      </p>
       <form id="timeModalForm">
         <div style="margin-bottom:12px;">
           <label for="verifyProgCode">Codice programmatore</label>
@@ -849,25 +751,15 @@
       };
     }
 
-    // Bianco W indipendente: non somma o altera R, G, B
     function updateRgbUi(r, g, b, w) {
       rVal.textContent = String(r);
       gVal.textContent = String(g);
       bVal.textContent = String(b);
       wVal.textContent = `${w}%`;
-
-      const rgbCss = `rgb(${r}, ${g}, ${b})`;
-      if (w > 0) {
-        const lum = Math.round(165 + (w / 100) * 90);
-        const whiteCss = `rgb(${lum}, ${lum}, ${lum})`;
-        rgbSwatch.style.backgroundColor = whiteCss;
-        rgbSwatch.style.boxShadow = `0 0 ${8 + Math.round((w / 100) * 16)}px #ffffff`;
-      } else {
-        rgbSwatch.style.backgroundColor = rgbCss;
-        rgbSwatch.style.boxShadow = `0 0 14px ${rgbCss}`;
-      }
+      const cssRgb = `rgb(${r}, ${g}, ${b})`;
+      rgbSwatch.style.backgroundColor = w > 0 ? '#ffffff' : cssRgb;
       rgbReadout.textContent = `RGB(${r}, ${g}, ${b}) • W ${w}%`;
-      return rgbCss;
+      return cssRgb;
     }
 
     function stopAutonomousRainbow() {
@@ -888,17 +780,13 @@
           return;
         }
         const speedPct = Math.max(1, Math.min(100, Number(speedPot.value) || 50));
-        const stepDeg = 0.45 + (speedPct / 100) * 4.2;
-        rainbowHue = (rainbowHue + stepDeg) % 360;
-
+        rainbowHue = (rainbowHue + (0.45 + (speedPct / 100) * 4.2)) % 360;
         const rgb = hslToRgb(rainbowHue, 1, 0.5);
         rPot.value = rgb.r;
         gPot.value = rgb.g;
         bPot.value = rgb.b;
-
         const w = Number(wPot.value) || 0;
         const cssRgb = updateRgbUi(rgb.r, rgb.g, rgb.b, w);
-
         if (currentShow && currentShow.lightState) {
           currentShow.lightState.color = cssRgb;
         }
@@ -919,8 +807,7 @@
       function placeFinder(r0, c0) {
         for (let r = -1; r <= 7; r++) {
           for (let c = -1; c <= 7; c++) {
-            const rr = r0 + r;
-            const cc = c0 + c;
+            const rr = r0 + r, cc = c0 + c;
             if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
             reserved[rr][cc] = true;
             const isFinder = r >= 0 && r <= 6 && c >= 0 && c <= 6;
@@ -936,21 +823,16 @@
       placeFinder(size - 7, 0);
 
       for (let i = 8; i < size - 8; i++) {
-        reserved[6][i] = true;
-        reserved[i][6] = true;
-        grid[6][i] = i % 2 === 0;
-        grid[i][6] = i % 2 === 0;
+        reserved[6][i] = true; reserved[i][6] = true;
+        grid[6][i] = i % 2 === 0; grid[i][6] = i % 2 === 0;
       }
-
       for (let r = -2; r <= 2; r++) {
         for (let c = -2; c <= 2; c++) {
-          const rr = 18 + r;
-          const cc = 18 + c;
+          const rr = 18 + r, cc = 18 + c;
           reserved[rr][cc] = true;
           grid[rr][cc] = Math.abs(r) === 2 || Math.abs(c) === 2 || (r === 0 && c === 0);
         }
       }
-
       grid[size - 8][8] = true;
       reserved[size - 8][8] = true;
 
@@ -966,34 +848,26 @@
       let p = 0;
       while (bits.length < 352) {
         const byte = pads[p % 2];
-        for (let b = 7; b >= 0 && bits.length < 352; b--) {
-          bits.push((byte >> b) & 1);
-        }
+        for (let b = 7; b >= 0 && bits.length < 352; b--) bits.push((byte >> b) & 1);
         p++;
       }
 
-      let idx = 0;
-      let up = true;
+      let idx = 0, up = true;
       for (let col = size - 1; col >= 1; col -= 2) {
         if (col === 6) col = 5;
         const rows = [];
-        if (up) {
-          for (let r = size - 1; r >= 0; r--) rows.push(r);
-        } else {
-          for (let r = 0; r < size; r++) rows.push(r);
-        }
+        if (up) for (let r = size - 1; r >= 0; r--) rows.push(r);
+        else for (let r = 0; r < size; r++) rows.push(r);
         for (const r of rows) {
           for (const c of [col, col - 1]) {
             if (c < 0 || reserved[r][c]) continue;
             const raw = bits[idx % bits.length];
-            const masked = ((r + c) % 2 === 0) ? (raw ^ 1) : raw;
-            grid[r][c] = masked === 1;
+            grid[r][c] = (((r + c) % 2 === 0) ? (raw ^ 1) : raw) === 1;
             idx++;
           }
         }
         up = !up;
       }
-
       return grid;
     }
 
@@ -1002,25 +876,17 @@
       const ctx = canvas.getContext('2d');
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-
       if (!text) return;
-
       const grid = buildQrCodeGrid(text);
       const n = grid.length;
       const quiet = 14;
       const cell = Math.max(3, Math.floor((canvas.width - quiet * 2) / n));
       const total = cell * n;
       const start = Math.floor((canvas.width - total) / 2);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
       ctx.fillStyle = '#090d1c';
       for (let r = 0; r < n; r++) {
         for (let c = 0; c < n; c++) {
-          if (grid[r][c]) {
-            ctx.fillRect(start + c * cell, start + r * cell, cell, cell);
-          }
+          if (grid[r][c]) ctx.fillRect(start + c * cell, start + r * cell, cell, cell);
         }
       }
     }
@@ -1077,17 +943,13 @@
       renderPopupSceneQrs();
       qrPopupModal.classList.add('open');
     });
-
-    closeQrPopupBtn.addEventListener('click', () => {
-      qrPopupModal.classList.remove('open');
-    });
+    closeQrPopupBtn.addEventListener('click', () => qrPopupModal.classList.remove('open'));
 
     saveQrSceneABtn.addEventListener('click', () => {
       const code = String(currentShow?.showCode || 'SHOW').toUpperCase();
       renderPopupSceneQrs();
       downloadCanvasPng(popupQrSceneA, `ShineMeShow-ScenaA-QR-${code}.png`);
     });
-
     saveQrSceneBBtn.addEventListener('click', () => {
       const code = String(currentShow?.showCode || 'SHOW').toUpperCase();
       renderPopupSceneQrs();
@@ -1107,35 +969,24 @@
 
     function syncEndTimeChip(isoString) {
       const dt = new Date(isoString);
-      endTimeReadonlyChip.textContent = `Orario di fine (protetto): ${dt.toLocaleString('it-IT')}`;
-      const localVal = new Date(dt.getTime() - dt.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-      newEndTimeInput.value = localVal;
-    }
-
-    function syncBlackoutUi(isBlackout) {
-      const active = Boolean(isBlackout);
-      blackoutBtn.classList.toggle('active', active);
-      blackoutBtn.textContent = active ? 'BLACKOUT ATTIVO' : 'BLACKOUT';
+      endTimeReadonlyChip.textContent = `Orario di fine: ${dt.toLocaleString('it-IT')}`;
+      newEndTimeInput.value = new Date(dt.getTime() - dt.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
     }
 
     function syncControls(state = {}) {
-      syncBlackoutUi(state.blackout);
+      const isBlackout = Boolean(state.blackout);
+      blackoutBtn.classList.toggle('active', isBlackout);
+      blackoutBtn.textContent = isBlackout ? 'BLACKOUT ATTIVO' : 'BLACKOUT';
 
       const mode = state.mode || 'pulse';
       effectSelect.value = mode;
-
       const b = state.brightness ?? 100;
       const s = state.speed ?? 50;
       const ss = mode === 'strobe' ? Math.max(1, state.strobeSpeed ?? 55) : 0;
       const w = state.white ?? 0;
       const g = state.glow ?? 75;
 
-      brightPot.value = b;
-      speedPot.value = s;
-      strobeSpeedPot.value = ss;
-      wPot.value = w;
-      glowPot.value = g;
-
+      brightPot.value = b; speedPot.value = s; strobeSpeedPot.value = ss; wPot.value = w; glowPot.value = g;
       brightLabel.textContent = `${b}%`;
       speedLabel.textContent = `${s}%`;
       strobeSpeedLabel.textContent = `${ss}%`;
@@ -1143,9 +994,7 @@
 
       if (mode !== 'rainbow') {
         const rgb = parseColorToRgb(state.color);
-        rPot.value = rgb.r;
-        gPot.value = rgb.g;
-        bPot.value = rgb.b;
+        rPot.value = rgb.r; gPot.value = rgb.g; bPot.value = rgb.b;
         updateRgbUi(rgb.r, rgb.g, rgb.b, w);
       } else {
         updateRgbUi(Number(rPot.value), Number(gPot.value), Number(bPot.value), w);
@@ -1154,7 +1003,6 @@
       document.querySelectorAll('.scene-btn').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.scene === (state.targetScene || 'all'));
       });
-
       document.querySelectorAll('.color-btn[data-color]').forEach((btn) => {
         const match = mode !== 'rainbow' && w === 0 && btn.dataset.color.toLowerCase() === String(state.color || '').toLowerCase();
         btn.classList.toggle('selected', match);
@@ -1166,7 +1014,6 @@
       currentShow = showData;
       setupView.classList.add('hidden');
       consoleView.classList.remove('hidden');
-
       syncEndTimeChip(showData.endTimeIso);
       syncControls(showData.lightState || {});
       renderPopupSceneQrs();
@@ -1179,8 +1026,7 @@
 
       if (expiryChecker) clearInterval(expiryChecker);
       expiryChecker = setInterval(() => {
-        if (!currentShow) return;
-        if (Date.now() >= new Date(currentShow.endTimeIso).getTime()) {
+        if (currentShow && Date.now() >= new Date(currentShow.endTimeIso).getTime()) {
           openSetupView();
         }
       }, 1000);
@@ -1189,7 +1035,6 @@
     createShowForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       setupMsg.textContent = '';
-
       const res = await fetch('/api/create-show', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1199,13 +1044,8 @@
           endTimeIso: new Date(endTimeInput.value).toISOString()
         })
       });
-
       const data = await res.json();
-      if (!res.ok) {
-        setupMsg.textContent = data.error || 'Impossibile avviare lo show.';
-        return;
-      }
-
+      if (!res.ok) { setupMsg.textContent = data.error || 'Errore avvio show.'; return; }
       openConsoleView(data);
     });
 
@@ -1214,15 +1054,10 @@
       verifyProgCode.value = '';
       timeModal.classList.add('open');
     });
-
-    closeTimeModalBtn.addEventListener('click', () => {
-      timeModal.classList.remove('open');
-    });
+    closeTimeModalBtn.addEventListener('click', () => timeModal.classList.remove('open'));
 
     timeModalForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      timeModalMsg.textContent = '';
-
       const res = await fetch('/api/update-end-time', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1231,13 +1066,8 @@
           endTimeIso: new Date(newEndTimeInput.value).toISOString()
         })
       });
-
       const data = await res.json();
-      if (!res.ok) {
-        timeModalMsg.textContent = data.error || 'Codice programmatore non valido.';
-        return;
-      }
-
+      if (!res.ok) { timeModalMsg.textContent = data.error || 'Codice non valido.'; return; }
       currentShow.endTimeIso = data.endTimeIso;
       syncEndTimeChip(data.endTimeIso);
       timeModal.classList.remove('open');
@@ -1252,62 +1082,41 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ programmerCode: code })
       });
-      const data = await res.json();
-      if (!res.ok) {
-        consoleStatusMsg.textContent = data.error || 'Codice non valido.';
-        return;
-      }
-      openSetupView();
+      if (res.ok) openSetupView();
     });
 
     async function pushLightPatch(patch) {
       const nextPatch = { ...patch };
-      if (nextPatch.mode && nextPatch.mode !== 'strobe') {
-        nextPatch.strobeSpeed = 0;
-      }
+      if (nextPatch.mode && nextPatch.mode !== 'strobe') nextPatch.strobeSpeed = 0;
       if (currentShow) {
         currentShow.lightState = { ...(currentShow.lightState || {}), ...nextPatch };
         syncControls(currentShow.lightState);
-        if (currentShow.lightState.mode === 'rainbow') {
-          startAutonomousRainbow(currentShow.lightState.color);
-        } else {
-          stopAutonomousRainbow();
-        }
+        if (currentShow.lightState.mode === 'rainbow') startAutonomousRainbow(currentShow.lightState.color);
+        else stopAutonomousRainbow();
       }
       const res = await fetch('/api/lights', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(nextPatch)
       });
-      if (res.status === 409) {
-        openSetupView();
-      }
+      if (res.status === 409) openSetupView();
     }
 
     blackoutBtn.addEventListener('click', () => {
-      const nextBlackout = !Boolean(currentShow?.lightState?.blackout);
-      pushLightPatch({ blackout: nextBlackout });
+      pushLightPatch({ blackout: !Boolean(currentShow?.lightState?.blackout) });
     });
 
-    // Quando muovi R, G o B, se avevi alzato il Bianco lo riporta a 0 così il colore RGB è ben visibile
     function handleRgbChange() {
-      const r = Number(rPot.value);
-      const g = Number(gPot.value);
-      const b = Number(bPot.value);
-      const w = 0;
+      const r = Number(rPot.value), g = Number(gPot.value), b = Number(bPot.value);
       wPot.value = 0;
-      const rgbCss = updateRgbUi(r, g, b, w);
+      const rgbCss = updateRgbUi(r, g, b, 0);
       const nextMode = effectSelect.value === 'rainbow' ? 'pulse' : effectSelect.value;
       pushLightPatch({ color: rgbCss, white: 0, mode: nextMode, strobeSpeed: 0 });
     }
 
-    // Il potenziometro Bianco (W) è indipendente da R, G e B
     function handleWhiteChange() {
-      const r = Number(rPot.value);
-      const g = Number(gPot.value);
-      const b = Number(bPot.value);
       const w = Number(wPot.value);
-      updateRgbUi(r, g, b, w);
+      updateRgbUi(Number(rPot.value), Number(gPot.value), Number(bPot.value), w);
       pushLightPatch({ white: w });
     }
 
@@ -1323,8 +1132,7 @@
     effectSelect.addEventListener('change', () => {
       const m = effectSelect.value;
       if (m === 'strobe') {
-        const currentStrobe = Number(strobeSpeedPot.value);
-        const val = currentStrobe > 0 ? currentStrobe : 55;
+        const val = Number(strobeSpeedPot.value) > 0 ? Number(strobeSpeedPot.value) : 55;
         pushLightPatch({ mode: 'strobe', strobeSpeed: val });
       } else if (m === 'rainbow') {
         wPot.value = 0;
@@ -1336,48 +1144,40 @@
     });
 
     brightPot.addEventListener('input', () => {
-      const v = Number(brightPot.value);
-      brightLabel.textContent = `${v}%`;
-      pushLightPatch({ brightness: v });
+      brightLabel.textContent = `${brightPot.value}%`;
+      pushLightPatch({ brightness: Number(brightPot.value) });
     });
 
     speedPot.addEventListener('input', () => {
-      const v = Number(speedPot.value);
-      speedLabel.textContent = `${v}%`;
-      pushLightPatch({ speed: v });
+      speedLabel.textContent = `${speedPot.value}%`;
+      pushLightPatch({ speed: Number(speedPot.value) });
     });
 
     strobeSpeedPot.addEventListener('input', () => {
       const v = Number(strobeSpeedPot.value);
       strobeSpeedLabel.textContent = `${v}%`;
-      if (v > 0) {
-        pushLightPatch({ mode: 'strobe', strobeSpeed: v });
-      } else {
+      if (v > 0) pushLightPatch({ mode: 'strobe', strobeSpeed: v });
+      else {
         const nextMode = effectSelect.value === 'strobe' ? 'pulse' : effectSelect.value;
         pushLightPatch({ mode: nextMode, strobeSpeed: 0 });
       }
     });
 
     glowPot.addEventListener('input', () => {
-      const v = Number(glowPot.value);
-      glowLabel.textContent = `${v}%`;
-      pushLightPatch({ glow: v });
+      glowLabel.textContent = `${glowPot.value}%`;
+      pushLightPatch({ glow: Number(glowPot.value) });
     });
 
     document.querySelectorAll('.color-btn[data-color]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const isPureWhite = btn.dataset.color.toUpperCase() === '#FFFFFF';
-        if (isPureWhite) {
+        if (btn.dataset.color.toUpperCase() === '#FFFFFF') {
           wPot.value = 100;
           updateRgbUi(Number(rPot.value), Number(gPot.value), Number(bPot.value), 100);
           pushLightPatch({ white: 100 });
           return;
         }
         const rgb = parseColorToRgb(btn.dataset.color);
-        rPot.value = rgb.r;
-        gPot.value = rgb.g;
-        bPot.value = rgb.b;
-        wPot.value = 0;
+        rPot.value = rgb.r; gPot.value = rgb.g; bPot.value = rgb.b; wPot.value = 0;
         updateRgbUi(rgb.r, rgb.g, rgb.b, 0);
         const nextMode = effectSelect.value === 'rainbow' ? 'pulse' : effectSelect.value;
         pushLightPatch({ color: btn.dataset.color, white: 0, mode: nextMode, strobeSpeed: 0 });
@@ -1393,16 +1193,12 @@
     (async function bootstrap() {
       const res = await fetch('/api/show-status');
       const status = await res.json();
-      if (status.active) {
-        openConsoleView(status);
-      } else {
-        openSetupView();
-      }
+      if (status.active) openConsoleView(status);
+      else openSetupView();
 
       const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
       const ws = new WebSocket(`${proto}//${location.host}`);
       const wsBadge = document.getElementById('wsBadge');
-
       ws.onopen = () => { wsBadge.textContent = 'CONNESSO'; };
       ws.onclose = () => { wsBadge.textContent = 'RICONNESSIONE...'; };
       ws.onmessage = (ev) => {
