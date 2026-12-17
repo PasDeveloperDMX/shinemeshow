@@ -42,6 +42,7 @@ function terminateActiveShow(reason = 'ended') {
 function normalizeLightState(prev = {}, patch = {}) {
   const merged = {
     ...prev,
+    ...(typeof patch.blackout === 'boolean' ? { blackout: patch.blackout } : {}),
     ...(typeof patch.color === 'string' ? { color: patch.color } : {}),
     ...(typeof patch.secondaryColor === 'string' ? { secondaryColor: patch.secondaryColor } : {}),
     ...(typeof patch.targetScene === 'string' ? { targetScene: patch.targetScene } : {}),
@@ -52,6 +53,8 @@ function normalizeLightState(prev = {}, patch = {}) {
     ...(typeof patch.glow === 'number' ? { glow: Math.max(0, Math.min(100, patch.glow)) } : {}),
     ...(typeof patch.screen === 'string' ? { screen: patch.screen } : {})
   };
+
+  merged.blackout = Boolean(merged.blackout);
 
   let mode = typeof patch.mode === 'string' ? patch.mode : (merged.mode || 'pulse');
 
@@ -140,6 +143,7 @@ app.post('/api/create-show', (req, res) => {
     endTimeIso: new Date(endMs).toISOString(),
     lightState: normalizeLightState({}, {
       screen: 'active',
+      blackout: false,
       targetScene: 'all',
       color: '#00E5FF',
       secondaryColor: '#FF4FD8',
