@@ -39,6 +39,46 @@ function terminateActiveShow(reason = 'ended') {
   });
 }
 
+function normalizeLightState(prev = {}, patch = {}) {
+  const merged = {
+    ...prev,
+    ...(typeof patch.color === 'string' ? { color: patch.color } : {}),
+    ...(typeof patch.secondaryColor === 'string' ? { secondaryColor: patch.secondaryColor } : {}),
+    ...(typeof patch.targetScene === 'string' ? { targetScene: patch.targetScene } : {}),
+    ...(typeof patch.brightness === 'number' ? { brightness: Math.max(0, Math.min(100, patch.brightness)) } : {}),
+    ...(typeof patch.speed === 'number' ? { speed: Math.max(0, Math.min(100, patch.speed)) } : {}),
+    ...(typeof patch.strobeSpeed === 'number' ? { strobeSpeed: Math.max(0, Math.min(100, patch.strobeSpeed)) } : {}),
+    ...(typeof patch.glow === 'number' ? { glow: Math.max(0, Math.min(100, patch.glow)) } : {}),
+    ...(typeof patch.screen === 'string' ? { screen: patch.screen } : {})
+  };
+
+  let mode = typeof patch.mode === 'string' ? patch.mode : (merged.mode || 'pulse');
+
+  // Coerenza rigorosa tra effetto strobo e potenziometro velocità strobo
+  if (typeof patch.strobeSpeed === 'number') {
+    if (patch.strobeSpeed > 0) {
+      mode = 'strobe';
+      merged.strobeSpeed = Math.max(1, Math.min(100, patch.strobeSpeed));
+    } else {
+      merged.strobeSpeed = 0;
+      if (mode === 'strobe') {
+        mode = 'pulse';
+      }
+    }
+  } else if (typeof patch.mode === 'string') {
+    if (patch.mode === 'strobe') {
+      merged.strobeSpeed = merged.strobeSpeed > 0 ? merged.strobeSpeed : 55;
+    } else {
+      merged.strobeSpeed = 0;
+    }
+  } else if (mode !== 'strobe') {
+    merged.strobeSpeed = 0;
+  }
+
+  merged.mode = mode;
+  return merged;
+}
+
 setInterval(() => {
   if (activeShow && isShowExpired(activeShow)) {
     terminateActiveShow('time_expired');
@@ -98,7 +138,7 @@ app.post('/api/create-show', (req, res) => {
     programmerCode: String(programmerCode).trim(),
     showCode: String(showCode).trim().toUpperCase(),
     endTimeIso: new Date(endMs).toISOString(),
-    lightState: {
+    lightState: normalizeLightState({}, {
       screen: 'active',
       targetScene: 'all',
       color: '#00E5FF',
@@ -106,9 +146,9 @@ app.post('/api/create-show', (req, res) => {
       mode: 'pulse',
       brightness: 100,
       speed: 50,
-      strobeSpeed: 55,
+      strobeSpeed: 0,
       glow: 75
-    }
+    })
   };
 
   broadcast({
@@ -156,19 +196,7 @@ app.post('/api/lights', (req, res) => {
     return res.status(409).json({ error: 'Lo show è terminato.' });
   }
 
-  const body = req.body || {};
-  activeShow.lightState = {
-    ...activeShow.lightState,
-    ...(body.color ? { color: body.color } : {}),
-    ...(body.secondaryColor ? { secondaryColor: body.secondaryColor } : {}),
-    ...(body.mode ? { mode: body.mode } : {}),
-    ...(body.targetScene ? { targetScene: body.targetScene } : {}),
-    ...(typeof body.brightness === 'number' ? { brightness: body.brightness } : {}),
-    ...(typeof body.speed === 'number' ? { speed: body.speed } : {}),
-    ...(typeof body.strobeSpeed === 'number' ? { strobeSpeed: body.strobeSpeed } : {}),
-    ...(typeof body.glow === 'number' ? { glow: body.glow } : {}),
-    ...(body.screen ? { screen: body.screen } : {})
-  };
+  activeShow.lightState = normalizeLightState(activeShow.lightState, req.body || {});
 
   broadcast({
     type: 'lights_update',
