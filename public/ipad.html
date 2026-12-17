@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ShineMe Show — Regia iPad</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
   <style>
     :root {
       --bg-top: #161c38;
@@ -34,7 +35,7 @@
     }
 
     .wrap {
-      max-width: 1020px;
+      max-width: 1040px;
       margin: 0 auto;
     }
 
@@ -112,6 +113,13 @@
     h1, h2, h3 { margin: 0 0 10px; }
     p.sub { color: var(--muted); margin: 0 auto; max-width: 600px; line-height: 1.45; }
 
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
     .grid-3 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -164,8 +172,8 @@
     }
 
     .qr-canvas {
-      width: 96px;
-      height: 96px;
+      width: 104px;
+      height: 104px;
       border-radius: 12px;
       background: #ffffff;
       padding: 6px;
@@ -238,7 +246,7 @@
       background: rgba(10, 15, 34, 0.78);
       border: 1px solid rgba(150, 180, 255, 0.22);
       border-radius: 18px;
-      padding: 16px;
+      padding: 15px;
     }
 
     .fader-top {
@@ -246,6 +254,7 @@
       justify-content: space-between;
       font-weight: 700;
       margin-bottom: 10px;
+      font-size: 0.92rem;
     }
 
     .fader-val {
@@ -261,6 +270,10 @@
       border-radius: 999px;
       background: linear-gradient(90deg, rgba(0, 229, 255, 0.4), rgba(255, 79, 216, 0.8));
       border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    input[type="range"].pot-strobe {
+      background: linear-gradient(90deg, rgba(255, 209, 102, 0.35), #ff5e7e);
     }
 
     input[type="range"].pot-r {
@@ -433,8 +446,8 @@
     }
 
     .qr-scene-card canvas {
-      width: 132px;
-      height: 132px;
+      width: 144px;
+      height: 144px;
       border-radius: 14px;
       background: #ffffff;
       padding: 8px;
@@ -459,7 +472,6 @@
       <span id="wsBadge" class="badge">CONNESSO</span>
     </div>
 
-    <!-- SETUP INIZIALE -->
     <section id="setupView" class="panel">
       <div class="hero">
         <div class="hero-box">
@@ -497,7 +509,7 @@
 
         <div class="qr-setup-box">
           <div class="qr-preview-wrap">
-            <canvas id="setupQrCanvas" class="qr-canvas" width="120" height="120"></canvas>
+            <canvas id="setupQrCanvas" class="qr-canvas" width="140" height="140"></canvas>
             <div>
               <div style="font-weight:700;">QR Code ingresso pubblico</div>
               <div id="qrTargetHint" style="color:var(--muted); font-size:0.86rem; margin-top:4px;">
@@ -513,7 +525,6 @@
       </form>
     </section>
 
-    <!-- CONSOLE SHOW ATTIVO -->
     <section id="consoleView" class="panel hidden">
       <div class="show-header">
         <div>
@@ -549,7 +560,8 @@
         </div>
       </div>
 
-      <div class="grid-3" style="margin-top:20px;">
+      <!-- POTENZIOMETRI LUMINOSITÀ, VELOCITÀ, VELOCITÀ STROBO, BAGLIORE -->
+      <div class="grid-4" style="margin-top:20px;">
         <div class="fader-card">
           <div class="fader-top">
             <span>Luminosità</span>
@@ -568,6 +580,14 @@
 
         <div class="fader-card">
           <div class="fader-top">
+            <span>Velocità strobo</span>
+            <span id="strobeSpeedLabel" class="fader-val" style="color:#ffd166;">55%</span>
+          </div>
+          <input id="strobeSpeedPot" class="pot pot-strobe" type="range" min="10" max="100" value="55" />
+        </div>
+
+        <div class="fader-card">
+          <div class="fader-top">
             <span>Bagliore</span>
             <span id="glowLabel" class="fader-val">75%</span>
           </div>
@@ -575,7 +595,7 @@
         </div>
       </div>
 
-      <!-- 3 POTENZIOMETRI RGB PER CREARE QUALSIASI COLORE FUORI PALETTE -->
+      <!-- 3 POTENZIOMETRI RGB -->
       <div class="rgb-panel">
         <div class="rgb-header">
           <div>
@@ -651,14 +671,14 @@
       <div class="qr-dual-grid">
         <div class="qr-scene-card">
           <div style="font-weight:800; color:var(--cyan);">SCENA A</div>
-          <canvas id="popupQrSceneA" width="140" height="140"></canvas>
+          <canvas id="popupQrSceneA" width="160" height="160"></canvas>
           <div id="popupUrlSceneA" class="qr-path-text">—</div>
           <button id="saveQrSceneABtn" type="button" class="btn btn-ghost" style="width:100%;">Salva QR Scena A</button>
         </div>
 
         <div class="qr-scene-card">
           <div style="font-weight:800; color:var(--pink);">SCENA B</div>
-          <canvas id="popupQrSceneB" width="140" height="140"></canvas>
+          <canvas id="popupQrSceneB" width="160" height="160"></canvas>
           <div id="popupUrlSceneB" class="qr-path-text">—</div>
           <button id="saveQrSceneBBtn" type="button" class="btn btn-ghost" style="width:100%;">Salva QR Scena B</button>
         </div>
@@ -666,7 +686,7 @@
     </div>
   </div>
 
-  <!-- MODALE RICHIESTA CODICE PROGRAMMATORE PER MODIFICARE ORARIO DI FINE -->
+  <!-- MODALE CAMBIO ORARIO CON CODICE PROGRAMMATORE -->
   <div id="timeModal" class="modal-bg">
     <div class="modal-box">
       <h3>Modifica orario di fine</h3>
@@ -707,9 +727,11 @@
     const effectSelect = document.getElementById('effectSelect');
     const brightPot = document.getElementById('brightPot');
     const speedPot = document.getElementById('speedPot');
+    const strobeSpeedPot = document.getElementById('strobeSpeedPot');
     const glowPot = document.getElementById('glowPot');
     const brightLabel = document.getElementById('brightLabel');
     const speedLabel = document.getElementById('speedLabel');
+    const strobeSpeedLabel = document.getElementById('strobeSpeedLabel');
     const glowLabel = document.getElementById('glowLabel');
     const rPot = document.getElementById('rPot');
     const gPot = document.getElementById('gPot');
@@ -782,68 +804,36 @@
       return `${location.origin}${scenePath}?event=${clean}`;
     }
 
-    function drawQrToCanvas(canvas, payloadText) {
+    async function drawRealQr(canvas, text) {
       const ctx = canvas.getContext('2d');
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      if (!payloadText) return;
-
-      const size = 21;
-      const cell = Math.floor((canvas.width - 16) / size);
-      const offset = Math.floor((canvas.width - cell * size) / 2);
-
-      function isFinder(r, c) {
-        const topLeft = r < 7 && c < 7;
-        const topRight = r < 7 && c >= size - 7;
-        const bottomLeft = r >= size - 7 && c < 7;
-        if (!topLeft && !topRight && !bottomLeft) return false;
-        const lr = topRight ? r : (bottomLeft ? r - (size - 7) : r);
-        const lc = topRight ? c - (size - 7) : c;
-        const border = lr === 0 || lr === 6 || lc === 0 || lc === 6;
-        const center = lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4;
-        return border || center;
-      }
-
-      let hash = 2166136261;
-      for (let i = 0; i < payloadText.length; i++) {
-        hash ^= payloadText.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
-
-      ctx.fillStyle = '#090d1c';
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          let dark = isFinder(r, c);
-          if (!dark) {
-            const bit = ((hash >>> ((r * size + c) % 31)) ^ (r * 7 + c * 13)) & 1;
-            dark = bit === 1;
-          }
-          if (dark) {
-            ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
-          }
-        }
-      }
+      if (!text || !window.QRCode) return;
+      await QRCode.toCanvas(canvas, text, {
+        width: canvas.width,
+        margin: 1,
+        color: { dark: '#090d1c', light: '#ffffff' }
+      });
     }
 
-    function renderSetupQr() {
+    async function renderSetupQr() {
       const code = showCodeInput.value.trim().toUpperCase();
       if (!code) {
-        drawQrToCanvas(setupQrCanvas, '');
+        await drawRealQr(setupQrCanvas, '');
         qrTargetHint.textContent = 'Inserisci un codice serata per generare il QR';
         return;
       }
       const url = getSceneUrl('/join', code);
-      drawQrToCanvas(setupQrCanvas, url);
+      await drawRealQr(setupQrCanvas, url);
       qrTargetHint.textContent = `Link pubblico: /join?event=${code}`;
     }
 
-    function renderPopupSceneQrs() {
+    async function renderPopupSceneQrs() {
       const code = String(currentShow?.showCode || showCodeInput.value || '').trim().toUpperCase();
       const urlA = getSceneUrl('/scene-a', code);
       const urlB = getSceneUrl('/scene-b', code);
-      drawQrToCanvas(popupQrSceneA, urlA);
-      drawQrToCanvas(popupQrSceneB, urlB);
+      await drawRealQr(popupQrSceneA, urlA);
+      await drawRealQr(popupQrSceneB, urlB);
       popupUrlSceneA.textContent = urlA;
       popupUrlSceneB.textContent = urlB;
     }
@@ -858,19 +848,19 @@
     showCodeInput.addEventListener('input', renderSetupQr);
     renderSetupQr();
 
-    saveQrBtn.addEventListener('click', () => {
+    saveQrBtn.addEventListener('click', async () => {
       const code = showCodeInput.value.trim().toUpperCase();
       if (!code) {
         setupMsg.textContent = 'Inserisci prima un codice serata per salvare il QR.';
         return;
       }
-      renderSetupQr();
+      await renderSetupQr();
       downloadCanvasPng(setupQrCanvas, `ShineMeShow-QR-${code}.png`);
       setupMsg.textContent = `QR code salvato come ShineMeShow-QR-${code}.png`;
     });
 
-    openQrPopupBtn.addEventListener('click', () => {
-      renderPopupSceneQrs();
+    openQrPopupBtn.addEventListener('click', async () => {
+      await renderPopupSceneQrs();
       qrPopupModal.classList.add('open');
     });
 
@@ -878,15 +868,15 @@
       qrPopupModal.classList.remove('open');
     });
 
-    saveQrSceneABtn.addEventListener('click', () => {
+    saveQrSceneABtn.addEventListener('click', async () => {
       const code = String(currentShow?.showCode || 'SHOW').toUpperCase();
-      renderPopupSceneQrs();
+      await renderPopupSceneQrs();
       downloadCanvasPng(popupQrSceneA, `ShineMeShow-ScenaA-QR-${code}.png`);
     });
 
-    saveQrSceneBBtn.addEventListener('click', () => {
+    saveQrSceneBBtn.addEventListener('click', async () => {
       const code = String(currentShow?.showCode || 'SHOW').toUpperCase();
-      renderPopupSceneQrs();
+      await renderPopupSceneQrs();
       downloadCanvasPng(popupQrSceneB, `ShineMeShow-ScenaB-QR-${code}.png`);
     });
 
@@ -912,14 +902,17 @@
 
       const b = state.brightness ?? 100;
       const s = state.speed ?? 50;
+      const ss = state.strobeSpeed ?? 55;
       const g = state.glow ?? 75;
 
       brightPot.value = b;
       speedPot.value = s;
+      strobeSpeedPot.value = ss;
       glowPot.value = g;
 
       brightLabel.textContent = `${b}%`;
       speedLabel.textContent = `${s}%`;
+      strobeSpeedLabel.textContent = `${ss}%`;
       glowLabel.textContent = `${g}%`;
 
       const rgb = parseColorToRgb(state.color);
@@ -939,14 +932,14 @@
       rainbowPaletteBtn.classList.toggle('selected', state.mode === 'rainbow');
     }
 
-    function openConsoleView(showData) {
+    async function openConsoleView(showData) {
       currentShow = showData;
       setupView.classList.add('hidden');
       consoleView.classList.remove('hidden');
 
       syncEndTimeChip(showData.endTimeIso);
       syncControls(showData.lightState || {});
-      renderPopupSceneQrs();
+      await renderPopupSceneQrs();
 
       if (expiryChecker) clearInterval(expiryChecker);
       expiryChecker = setInterval(() => {
@@ -1078,6 +1071,12 @@
       pushLightPatch({ speed: v });
     });
 
+    strobeSpeedPot.addEventListener('input', () => {
+      const v = Number(strobeSpeedPot.value);
+      strobeSpeedLabel.textContent = `${v}%`;
+      pushLightPatch({ strobeSpeed: v });
+    });
+
     glowPot.addEventListener('input', () => {
       const v = Number(glowPot.value);
       glowLabel.textContent = `${v}%`;
@@ -1099,7 +1098,7 @@
       const res = await fetch('/api/show-status');
       const status = await res.json();
       if (status.active) {
-        openConsoleView(status);
+        await openConsoleView(status);
       } else {
         openSetupView();
       }
