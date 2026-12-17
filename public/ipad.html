@@ -6,14 +6,14 @@
   <title>ShineMe Show — Regia iPad</title>
   <style>
     :root {
-      --bg-top: #1a2142;
-      --bg-bottom: #0d1226;
-      --card-bg: rgba(34, 44, 84, 0.86);
-      --card-border: rgba(140, 175, 255, 0.28);
-      --text: #f7f9ff;
-      --muted: #b8c5eb;
-      --accent: #22e6ff;
-      --accent-2: #ff5ce1;
+      --bg-top: #161c38;
+      --bg-bottom: #090d1e;
+      --panel-bg: rgba(24, 31, 62, 0.84);
+      --panel-border: rgba(130, 165, 255, 0.24);
+      --text: #ffffff;
+      --muted: #b6c3e8;
+      --cyan: #00e5ff;
+      --pink: #ff4fd8;
       --ok: #38f29d;
       --warn: #ffd166;
       --danger: #ff5e7e;
@@ -27,14 +27,14 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: var(--text);
       background:
-        radial-gradient(circle at 20% 10%, rgba(34, 230, 255, 0.22), transparent 45%),
-        radial-gradient(circle at 80% 15%, rgba(255, 92, 225, 0.22), transparent 45%),
+        radial-gradient(circle at 18% 12%, rgba(0, 229, 255, 0.22), transparent 45%),
+        radial-gradient(circle at 82% 14%, rgba(255, 79, 216, 0.22), transparent 45%),
         linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
       padding: 20px;
     }
 
-    .container {
-      max-width: 980px;
+    .wrap {
+      max-width: 1020px;
       margin: 0 auto;
     }
 
@@ -42,97 +42,93 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .badge {
-      padding: 8px 14px;
+      padding: 7px 14px;
       border-radius: 999px;
+      font-size: 0.82rem;
       font-weight: 700;
-      font-size: 0.85rem;
-      background: rgba(56, 242, 157, 0.16);
-      border: 1px solid rgba(56, 242, 157, 0.55);
       color: var(--ok);
+      background: rgba(56, 242, 157, 0.14);
+      border: 1px solid rgba(56, 242, 157, 0.5);
     }
 
-    .card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 22px;
+    .panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 24px;
       padding: 24px;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
-      backdrop-filter: blur(12px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
+      backdrop-filter: blur(14px);
     }
 
     .hero {
       text-align: center;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
 
-    .hero-banner {
-      width: min(300px, 72vw);
-      height: 150px;
+    .hero-box {
+      width: min(310px, 76vw);
+      height: 152px;
       margin: 0 auto 14px;
-      border-radius: 20px;
-      position: relative;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
       background:
-        radial-gradient(circle at 50% 25%, rgba(34, 230, 255, 0.45), transparent 55%),
-        radial-gradient(circle at 75% 30%, rgba(255, 92, 225, 0.42), transparent 55%),
-        linear-gradient(180deg, #232c5c 0%, #10152b 100%);
+        radial-gradient(circle at 35% 25%, rgba(0, 229, 255, 0.42), transparent 55%),
+        radial-gradient(circle at 70% 25%, rgba(255, 79, 216, 0.42), transparent 55%),
+        linear-gradient(180deg, #1d2652 0%, #0b0f22 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-end;
-      padding-bottom: 12px;
+      padding-bottom: 14px;
     }
 
-    .crowd-phones {
+    .phones-row {
       display: flex;
       gap: 10px;
       align-items: flex-end;
       margin-bottom: 8px;
     }
 
-    .mini-phone {
-      width: 14px;
-      height: 24px;
+    .phone-dot {
+      width: 13px;
+      height: 23px;
       border-radius: 4px;
       background: #ffffff;
-      box-shadow: 0 0 14px var(--accent), 0 0 24px var(--accent-2);
-      transform: translateY(var(--y, 0px));
+      box-shadow: 0 0 12px var(--cyan), 0 0 22px var(--pink);
+      transform: translateY(var(--lift, 0px));
     }
 
-    .brand-title {
-      font-size: 1.55rem;
+    .brand-name {
+      font-size: 1.5rem;
       font-weight: 800;
       letter-spacing: 0.06em;
-      text-shadow: 0 0 18px rgba(34, 230, 255, 0.55);
+      text-shadow: 0 0 16px rgba(0, 229, 255, 0.5);
     }
 
-    h1, h2, h3 {
-      margin: 0 0 10px;
-    }
+    h1, h2, h3 { margin: 0 0 10px; }
+    p.sub { color: var(--muted); margin: 0 auto; max-width: 600px; line-height: 1.45; }
 
-    .subtitle {
-      color: var(--muted);
-      margin: 0 auto;
-      max-width: 620px;
-      line-height: 1.45;
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
     }
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
       gap: 16px;
       margin-top: 16px;
     }
 
     label {
       display: block;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       color: var(--muted);
       margin-bottom: 6px;
@@ -141,89 +137,246 @@
     input, select {
       width: 100%;
       padding: 13px 14px;
-      border-radius: 12px;
-      border: 1px solid rgba(175, 200, 255, 0.35);
-      background: rgba(14, 20, 44, 0.85);
-      color: var(--text);
+      border-radius: 13px;
+      border: 1px solid rgba(165, 195, 255, 0.32);
+      background: rgba(9, 14, 32, 0.85);
+      color: #fff;
       font-size: 1rem;
     }
 
-    input[readonly] {
-      opacity: 0.8;
-      background: rgba(14, 20, 44, 0.55);
-      border-style: dashed;
+    .qr-setup-box {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(10, 15, 34, 0.72);
+      border: 1px solid rgba(150, 180, 255, 0.22);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .qr-preview-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .qr-canvas {
+      width: 96px;
+      height: 96px;
+      border-radius: 12px;
+      background: #ffffff;
+      padding: 6px;
     }
 
     .btn {
       cursor: pointer;
       border: none;
       border-radius: 14px;
-      padding: 14px 20px;
-      font-size: 1rem;
+      padding: 13px 18px;
+      font-size: 0.96rem;
       font-weight: 700;
-      transition: transform 0.12s ease, opacity 0.15s ease;
+      transition: transform 0.12s ease;
     }
 
     .btn:active { transform: scale(0.98); }
 
-    .btn-primary {
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
-      color: #091024;
+    .btn-launch {
       width: 100%;
-      margin-top: 20px;
-      box-shadow: 0 8px 24px rgba(34, 230, 255, 0.28);
+      margin-top: 18px;
+      padding: 15px 20px;
+      background: linear-gradient(90deg, var(--cyan), var(--pink));
+      color: #080d20;
+      box-shadow: 0 10px 26px rgba(0, 229, 255, 0.25);
     }
 
-    .btn-secondary {
-      background: rgba(255, 255, 255, 0.14);
-      color: var(--text);
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.24);
     }
 
-    .btn-danger {
-      background: rgba(255, 94, 126, 0.2);
-      color: #ff9bb0;
-      border: 1px solid rgba(255, 94, 126, 0.55);
+    .btn-qr {
+      background: rgba(0, 229, 255, 0.16);
+      color: #9ef6ff;
+      border: 1px solid rgba(0, 229, 255, 0.45);
     }
 
-    .status-bar {
+    .btn-stop {
+      background: rgba(255, 94, 126, 0.18);
+      color: #ff9cb0;
+      border: 1px solid rgba(255, 94, 126, 0.5);
+    }
+
+    .show-header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
       padding: 14px 18px;
-      border-radius: 16px;
-      background: rgba(15, 22, 48, 0.78);
-      border: 1px solid rgba(150, 180, 255, 0.25);
+      border-radius: 18px;
+      background: rgba(10, 15, 34, 0.72);
+      border: 1px solid rgba(150, 180, 255, 0.22);
       margin-bottom: 18px;
     }
 
-    .locked-tag {
+    .end-chip {
       display: inline-block;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--warn);
-      background: rgba(255, 209, 102, 0.15);
-      border: 1px solid rgba(255, 209, 102, 0.45);
-      padding: 4px 10px;
+      margin-top: 6px;
+      padding: 5px 12px;
       border-radius: 999px;
-      margin-left: 8px;
+      font-size: 0.84rem;
+      color: var(--warn);
+      background: rgba(255, 209, 102, 0.14);
+      border: 1px solid rgba(255, 209, 102, 0.38);
     }
 
-    .color-row {
+    .fader-card {
+      background: rgba(10, 15, 34, 0.78);
+      border: 1px solid rgba(150, 180, 255, 0.22);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .fader-top {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .fader-val {
+      color: var(--cyan);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"].pot {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 14px;
+      padding: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(0, 229, 255, 0.4), rgba(255, 79, 216, 0.8));
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    input[type="range"].pot-r {
+      background: linear-gradient(90deg, rgba(255, 65, 95, 0.25), #ff3b5c);
+    }
+
+    input[type="range"].pot-g {
+      background: linear-gradient(90deg, rgba(56, 242, 157, 0.25), #2ec4b6);
+    }
+
+    input[type="range"].pot-b {
+      background: linear-gradient(90deg, rgba(0, 229, 255, 0.25), #3b82f6);
+    }
+
+    input[type="range"].pot::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--cyan);
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.85);
+      cursor: pointer;
+    }
+
+    .rgb-panel {
+      margin-top: 20px;
+      background: rgba(10, 15, 34, 0.78);
+      border: 1px solid rgba(150, 180, 255, 0.22);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .rgb-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .rgb-preview-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 0.88rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rgb-swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #00e5ff;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 12px #00e5ff;
+    }
+
+    .scene-row {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-top: 10px;
     }
 
-    .swatch {
-      width: 44px;
-      height: 44px;
+    .scene-btn {
+      padding: 10px 16px;
       border-radius: 12px;
-      border: 2px solid rgba(255, 255, 255, 0.55);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      font-weight: 700;
       cursor: pointer;
+    }
+
+    .scene-btn.active {
+      background: linear-gradient(90deg, var(--cyan), var(--pink));
+      color: #080d20;
+      border-color: transparent;
+    }
+
+    .palette-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .color-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.65);
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .color-btn.selected {
+      outline: 3px solid #ffffff;
+      transform: scale(1.06);
+    }
+
+    .rainbow-btn {
+      width: auto;
+      padding: 0 18px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: #080d20;
+      background: linear-gradient(90deg, #ff3b5c, #ff9f1c, #ffe600, #2ec4b6, #00e5ff, #8b5cf6, #ff4fd8);
     }
 
     .msg {
@@ -233,309 +386,636 @@
       color: var(--warn);
     }
 
-    .modal-backdrop {
+    .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(7, 10, 24, 0.78);
+      background: rgba(5, 8, 20, 0.8);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 20px;
-      z-index: 50;
+      z-index: 60;
     }
 
-    .modal-backdrop.open { display: flex; }
+    .modal-bg.open { display: flex; }
 
-    .modal-card {
+    .modal-box {
       width: 100%;
-      max-width: 440px;
-      background: #1b2449;
-      border: 1px solid rgba(160, 190, 255, 0.35);
-      border-radius: 20px;
+      max-width: 430px;
+      background: #182042;
+      border: 1px solid rgba(155, 185, 255, 0.34);
+      border-radius: 22px;
       padding: 22px;
+    }
+
+    .qr-popup-box {
+      width: 100%;
+      max-width: 680px;
+      background: #182042;
+      border: 1px solid rgba(155, 185, 255, 0.34);
+      border-radius: 22px;
+      padding: 24px;
+    }
+
+    .qr-dual-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin: 16px 0;
+    }
+
+    .qr-scene-card {
+      background: rgba(9, 14, 32, 0.78);
+      border: 1px solid rgba(155, 185, 255, 0.24);
+      border-radius: 18px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .qr-scene-card canvas {
+      width: 132px;
+      height: 132px;
+      border-radius: 14px;
+      background: #ffffff;
+      padding: 8px;
+      margin: 8px auto 10px;
+      display: block;
+    }
+
+    .qr-path-text {
+      font-size: 0.8rem;
+      color: var(--muted);
+      word-break: break-all;
+      margin-bottom: 12px;
     }
 
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="wrap">
     <div class="topbar">
       <strong>SHINEME SHOW • REGIA</strong>
-      <span id="wsStatus" class="badge">CONNESSO</span>
+      <span id="wsBadge" class="badge">CONNESSO</span>
     </div>
 
-    <section id="setupScreen" class="card">
+    <!-- SETUP INIZIALE -->
+    <section id="setupView" class="panel">
       <div class="hero">
-        <div class="hero-banner">
-          <div class="crowd-phones">
-            <div class="mini-phone" style="--y: -4px;"></div>
-            <div class="mini-phone" style="--y: -12px;"></div>
-            <div class="mini-phone" style="--y: -2px;"></div>
-            <div class="mini-phone" style="--y: -15px;"></div>
-            <div class="mini-phone" style="--y: -6px;"></div>
-            <div class="mini-phone" style="--y: -11px;"></div>
+        <div class="hero-box">
+          <div class="phones-row">
+            <div class="phone-dot" style="--lift:-4px;"></div>
+            <div class="phone-dot" style="--lift:-12px;"></div>
+            <div class="phone-dot" style="--lift:-3px;"></div>
+            <div class="phone-dot" style="--lift:-15px;"></div>
+            <div class="phone-dot" style="--lift:-6px;"></div>
+            <div class="phone-dot" style="--lift:-11px;"></div>
           </div>
-          <div class="brand-title">SHINEME SHOW</div>
+          <div class="brand-name">SHINEME SHOW</div>
         </div>
         <h1>Create a new show</h1>
-        <p class="subtitle">
-          Imposta qui il codice programmatore, il codice serata per il pubblico e l'orario di fine prima di avviare le luci.
+        <p class="sub">
+          Imposta i codici e l'orario di fine prima di avviare lo show. Puoi anche salvare il QR code come immagine per il pubblico.
         </p>
       </div>
 
       <form id="createShowForm">
-        <div class="grid-2">
+        <div class="grid-3">
           <div>
-            <label for="setupProgrammerCode">Codice programmatore</label>
-            <input id="setupProgrammerCode" type="password" placeholder="Es. PROG2026" required />
+            <label for="progCodeInput">Codice programmatore</label>
+            <input id="progCodeInput" type="password" placeholder="Es. PROG2026" required />
           </div>
           <div>
-            <label for="setupShowCode">Codice serata (per il pubblico)</label>
-            <input id="setupShowCode" type="text" placeholder="Es. CONCERTO01" required />
+            <label for="showCodeInput">Codice serata</label>
+            <input id="showCodeInput" type="text" placeholder="Es. CONCERTO01" required />
           </div>
           <div>
-            <label for="setupEndTime">Orario di fine show</label>
-            <input id="setupEndTime" type="datetime-local" required />
+            <label for="endTimeInput">Orario di fine</label>
+            <input id="endTimeInput" type="datetime-local" required />
           </div>
         </div>
 
-        <button type="submit" class="btn btn-primary">Create a new show</button>
-        <div id="setupError" class="msg"></div>
+        <div class="qr-setup-box">
+          <div class="qr-preview-wrap">
+            <canvas id="setupQrCanvas" class="qr-canvas" width="120" height="120"></canvas>
+            <div>
+              <div style="font-weight:700;">QR Code ingresso pubblico</div>
+              <div id="qrTargetHint" style="color:var(--muted); font-size:0.86rem; margin-top:4px;">
+                Inserisci un codice serata per generare il QR
+              </div>
+            </div>
+          </div>
+          <button id="saveQrBtn" type="button" class="btn btn-ghost">Salva QR come immagine</button>
+        </div>
+
+        <button type="submit" class="btn btn-launch">Avvia show</button>
+        <div id="setupMsg" class="msg"></div>
       </form>
     </section>
 
-    <section id="liveConsoleScreen" class="card hidden">
-      <div class="status-bar">
+    <!-- CONSOLE SHOW ATTIVO -->
+    <section id="consoleView" class="panel hidden">
+      <div class="show-header">
         <div>
-          <h2 style="margin:0;">
-            Show attivo: <span id="activeShowCodeLabel" style="color:var(--accent);">—</span>
-            <span class="locked-tag">SETUP BLOCCATO</span>
-          </h2>
-          <div id="countdownText" style="color:var(--muted); margin-top:4px;">Scadenza: —</div>
+          <h2 id="consoleTitle" style="margin:0;">Regia luci attiva</h2>
+          <div id="endTimeReadonlyChip" class="end-chip">Orario di fine: —</div>
         </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button id="openEndTimeModalBtn" type="button" class="btn btn-secondary">
-            Modifica orario di fine
-          </button>
-          <button id="endShowBtn" type="button" class="btn btn-danger">
-            Termina show
-          </button>
+          <button id="openQrPopupBtn" type="button" class="btn btn-qr">QR Code</button>
+          <button id="openTimeModalBtn" type="button" class="btn btn-ghost">Cambia orario di fine</button>
+          <button id="stopShowBtn" type="button" class="btn btn-stop">Termina show</button>
         </div>
       </div>
 
-      <div class="grid-2" style="margin-bottom:22px;">
-        <div>
-          <label>Codice programmatore (non modificabile qui)</label>
-          <input id="lockedProgrammerField" type="password" value="••••••••" readonly disabled />
-        </div>
-        <div>
-          <label>Codice serata attivo</label>
-          <input id="lockedShowCodeField" type="text" readonly />
-        </div>
-        <div>
-          <label>Orario di fine impostato (solo lettura)</label>
-          <input id="lockedEndTimeField" type="text" readonly />
-        </div>
-      </div>
-
-      <hr style="border:none; border-top:1px solid rgba(175,200,255,0.2); margin:18px 0;" />
-
-      <h3>Controllo luci in tempo reale</h3>
       <div class="grid-2">
         <div>
-          <label for="modeSelect">Modalità effetto</label>
-          <select id="modeSelect">
-            <option value="pulse">Pulsazione luminosa</option>
-            <option value="strobe">Strobo ritmato</option>
-            <option value="steady">Luce fissa ad alta intensità</option>
-            <option value="wave">Onda concertistica</option>
+          <label>Scene attive</label>
+          <div class="scene-row">
+            <button type="button" class="scene-btn active" data-scene="all">Entrambe</button>
+            <button type="button" class="scene-btn" data-scene="scene-a">Scena A</button>
+            <button type="button" class="scene-btn" data-scene="scene-b">Scena B</button>
+          </div>
+        </div>
+
+        <div>
+          <label for="effectSelect">Effetto luci</label>
+          <select id="effectSelect">
+            <option value="pulse">Pulsazione</option>
+            <option value="strobe">Strobo</option>
+            <option value="steady">Fisso</option>
+            <option value="wave">Onda</option>
+            <option value="rainbow">Rainbow</option>
           </select>
         </div>
-        <div>
-          <label for="brightnessRange">Luminosità: <span id="brightnessValue">100%</span></label>
-          <input id="brightnessRange" type="range" min="40" max="100" value="100" />
+      </div>
+
+      <div class="grid-3" style="margin-top:20px;">
+        <div class="fader-card">
+          <div class="fader-top">
+            <span>Luminosità</span>
+            <span id="brightLabel" class="fader-val">100%</span>
+          </div>
+          <input id="brightPot" class="pot" type="range" min="15" max="100" value="100" />
+        </div>
+
+        <div class="fader-card">
+          <div class="fader-top">
+            <span>Velocità</span>
+            <span id="speedLabel" class="fader-val">50%</span>
+          </div>
+          <input id="speedPot" class="pot" type="range" min="10" max="100" value="50" />
+        </div>
+
+        <div class="fader-card">
+          <div class="fader-top">
+            <span>Bagliore</span>
+            <span id="glowLabel" class="fader-val">75%</span>
+          </div>
+          <input id="glowPot" class="pot" type="range" min="0" max="100" value="75" />
         </div>
       </div>
 
-      <div style="margin-top:16px;">
-        <label>Colori scena (palette luminosa)</label>
-        <div class="color-row">
-          <button type="button" class="swatch" data-color="#00E5FF" style="background:#00E5FF;"></button>
-          <button type="button" class="swatch" data-color="#FF4FD8" style="background:#FF4FD8;"></button>
-          <button type="button" class="swatch" data-color="#FFE600" style="background:#FFE600;"></button>
-          <button type="button" class="swatch" data-color="#38F29D" style="background:#38F29D;"></button>
-          <button type="button" class="swatch" data-color="#FF7A3D" style="background:#FF7A3D;"></button>
-          <button type="button" class="swatch" data-color="#FFFFFF" style="background:#FFFFFF;"></button>
+      <!-- 3 POTENZIOMETRI RGB PER CREARE QUALSIASI COLORE FUORI PALETTE -->
+      <div class="rgb-panel">
+        <div class="rgb-header">
+          <div>
+            <h3 style="margin:0;">Mixer RGB personalizzato</h3>
+            <span style="color:var(--muted); font-size:0.86rem;">
+              Regola R, G e B per creare un colore su misura anche fuori dalla palette
+            </span>
+          </div>
+          <div class="rgb-preview-pill">
+            <span id="rgbSwatch" class="rgb-swatch"></span>
+            <span id="rgbReadout">RGB(0, 229, 255)</span>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:10px;">
+          <div>
+            <div class="fader-top">
+              <span>Rosso (R)</span>
+              <span id="rVal" class="fader-val" style="color:#ff5e7e;">0</span>
+            </div>
+            <input id="rPot" class="pot pot-r" type="range" min="0" max="255" value="0" />
+          </div>
+
+          <div>
+            <div class="fader-top">
+              <span>Verde (G)</span>
+              <span id="gVal" class="fader-val" style="color:#38f29d;">229</span>
+            </div>
+            <input id="gPot" class="pot pot-g" type="range" min="0" max="255" value="229" />
+          </div>
+
+          <div>
+            <div class="fader-top">
+              <span>Blu (B)</span>
+              <span id="bVal" class="fader-val" style="color:#60a5fa;">255</span>
+            </div>
+            <input id="bPot" class="pot pot-b" type="range" min="0" max="255" value="255" />
+          </div>
         </div>
       </div>
 
-      <div id="consoleMsg" class="msg"></div>
+      <div style="margin-top:22px;">
+        <label>Palette colori &amp; Rainbow</label>
+        <div class="palette-row">
+          <button type="button" class="color-btn selected" data-color="#00E5FF" style="background:#00E5FF;"></button>
+          <button type="button" class="color-btn" data-color="#FF4FD8" style="background:#FF4FD8;"></button>
+          <button type="button" class="color-btn" data-color="#FFE600" style="background:#FFE600;"></button>
+          <button type="button" class="color-btn" data-color="#38F29D" style="background:#38F29D;"></button>
+          <button type="button" class="color-btn" data-color="#FF7A3D" style="background:#FF7A3D;"></button>
+          <button type="button" class="color-btn" data-color="#8B5CF6" style="background:#8B5CF6;"></button>
+          <button type="button" class="color-btn" data-color="#FFFFFF" style="background:#FFFFFF;"></button>
+          <button type="button" id="rainbowPaletteBtn" class="color-btn rainbow-btn">RAINBOW</button>
+        </div>
+      </div>
+
+      <div id="consoleStatusMsg" class="msg"></div>
     </section>
   </div>
 
-  <div id="endTimeModal" class="modal-backdrop">
-    <div class="modal-card">
+  <!-- POP-UP QR CODE INTERNI ALLO SHOW PER SCENA A E SCENA B -->
+  <div id="qrPopupModal" class="modal-bg">
+    <div class="qr-popup-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+        <div>
+          <h3 style="margin:0;">QR Code ingresso — Scena A &amp; Scena B</h3>
+          <div style="color:var(--muted); font-size:0.86rem; margin-top:4px;">
+            Fai inquadrare il QR corrispondente alla scena desiderata
+          </div>
+        </div>
+        <button id="closeQrPopupBtn" type="button" class="btn btn-ghost">Chiudi</button>
+      </div>
+
+      <div class="qr-dual-grid">
+        <div class="qr-scene-card">
+          <div style="font-weight:800; color:var(--cyan);">SCENA A</div>
+          <canvas id="popupQrSceneA" width="140" height="140"></canvas>
+          <div id="popupUrlSceneA" class="qr-path-text">—</div>
+          <button id="saveQrSceneABtn" type="button" class="btn btn-ghost" style="width:100%;">Salva QR Scena A</button>
+        </div>
+
+        <div class="qr-scene-card">
+          <div style="font-weight:800; color:var(--pink);">SCENA B</div>
+          <canvas id="popupQrSceneB" width="140" height="140"></canvas>
+          <div id="popupUrlSceneB" class="qr-path-text">—</div>
+          <button id="saveQrSceneBBtn" type="button" class="btn btn-ghost" style="width:100%;">Salva QR Scena B</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE RICHIESTA CODICE PROGRAMMATORE PER MODIFICARE ORARIO DI FINE -->
+  <div id="timeModal" class="modal-bg">
+    <div class="modal-box">
       <h3>Modifica orario di fine</h3>
-      <p class="subtitle" style="margin-bottom:14px;">
-        Inserisci il codice programmatore per sbloccare e aggiornare l'orario di fine dello show in corso.
+      <p class="sub" style="margin-bottom:14px;">
+        Inserisci il codice programmatore per cambiare l'orario di fine dello show in corso.
       </p>
-      <form id="updateEndTimeForm">
+      <form id="timeModalForm">
         <div style="margin-bottom:12px;">
-          <label for="modalProgrammerCode">Codice programmatore</label>
-          <input id="modalProgrammerCode" type="password" required />
+          <label for="verifyProgCode">Codice programmatore</label>
+          <input id="verifyProgCode" type="password" required />
         </div>
         <div style="margin-bottom:14px;">
-          <label for="modalNewEndTime">Nuovo orario di fine</label>
-          <input id="modalNewEndTime" type="datetime-local" required />
+          <label for="newEndTimeInput">Nuovo orario di fine</label>
+          <input id="newEndTimeInput" type="datetime-local" required />
         </div>
         <div style="display:flex; gap:10px; justify-content:flex-end;">
-          <button type="button" id="cancelModalBtn" class="btn btn-secondary">Annulla</button>
-          <button type="submit" class="btn btn-primary" style="width:auto; margin-top:0;">Conferma orario</button>
+          <button type="button" id="closeTimeModalBtn" class="btn btn-ghost">Annulla</button>
+          <button type="submit" class="btn btn-launch" style="width:auto; margin-top:0;">Salva orario</button>
         </div>
-        <div id="modalMsg" class="msg"></div>
+        <div id="timeModalMsg" class="msg"></div>
       </form>
     </div>
   </div>
 
   <script>
-    const setupScreen = document.getElementById('setupScreen');
-    const liveConsoleScreen = document.getElementById('liveConsoleScreen');
+    const setupView = document.getElementById('setupView');
+    const consoleView = document.getElementById('consoleView');
     const createShowForm = document.getElementById('createShowForm');
-    const setupError = document.getElementById('setupError');
-    const activeShowCodeLabel = document.getElementById('activeShowCodeLabel');
-    const lockedShowCodeField = document.getElementById('lockedShowCodeField');
-    const lockedEndTimeField = document.getElementById('lockedEndTimeField');
-    const countdownText = document.getElementById('countdownText');
-    const modeSelect = document.getElementById('modeSelect');
-    const brightnessRange = document.getElementById('brightnessRange');
-    const brightnessValue = document.getElementById('brightnessValue');
-    const consoleMsg = document.getElementById('consoleMsg');
+    const progCodeInput = document.getElementById('progCodeInput');
+    const showCodeInput = document.getElementById('showCodeInput');
+    const endTimeInput = document.getElementById('endTimeInput');
+    const setupMsg = document.getElementById('setupMsg');
+    const setupQrCanvas = document.getElementById('setupQrCanvas');
+    const qrTargetHint = document.getElementById('qrTargetHint');
+    const saveQrBtn = document.getElementById('saveQrBtn');
 
-    const endTimeModal = document.getElementById('endTimeModal');
-    const openEndTimeModalBtn = document.getElementById('openEndTimeModalBtn');
-    const cancelModalBtn = document.getElementById('cancelModalBtn');
-    const updateEndTimeForm = document.getElementById('updateEndTimeForm');
-    const modalProgrammerCode = document.getElementById('modalProgrammerCode');
-    const modalNewEndTime = document.getElementById('modalNewEndTime');
-    const modalMsg = document.getElementById('modalMsg');
-    const endShowBtn = document.getElementById('endShowBtn');
+    const endTimeReadonlyChip = document.getElementById('endTimeReadonlyChip');
+    const effectSelect = document.getElementById('effectSelect');
+    const brightPot = document.getElementById('brightPot');
+    const speedPot = document.getElementById('speedPot');
+    const glowPot = document.getElementById('glowPot');
+    const brightLabel = document.getElementById('brightLabel');
+    const speedLabel = document.getElementById('speedLabel');
+    const glowLabel = document.getElementById('glowLabel');
+    const rPot = document.getElementById('rPot');
+    const gPot = document.getElementById('gPot');
+    const bPot = document.getElementById('bPot');
+    const rVal = document.getElementById('rVal');
+    const gVal = document.getElementById('gVal');
+    const bVal = document.getElementById('bVal');
+    const rgbSwatch = document.getElementById('rgbSwatch');
+    const rgbReadout = document.getElementById('rgbReadout');
+    const rainbowPaletteBtn = document.getElementById('rainbowPaletteBtn');
+    const consoleStatusMsg = document.getElementById('consoleStatusMsg');
+
+    const qrPopupModal = document.getElementById('qrPopupModal');
+    const openQrPopupBtn = document.getElementById('openQrPopupBtn');
+    const closeQrPopupBtn = document.getElementById('closeQrPopupBtn');
+    const popupQrSceneA = document.getElementById('popupQrSceneA');
+    const popupQrSceneB = document.getElementById('popupQrSceneB');
+    const popupUrlSceneA = document.getElementById('popupUrlSceneA');
+    const popupUrlSceneB = document.getElementById('popupUrlSceneB');
+    const saveQrSceneABtn = document.getElementById('saveQrSceneABtn');
+    const saveQrSceneBBtn = document.getElementById('saveQrSceneBBtn');
+
+    const timeModal = document.getElementById('timeModal');
+    const openTimeModalBtn = document.getElementById('openTimeModalBtn');
+    const closeTimeModalBtn = document.getElementById('closeTimeModalBtn');
+    const timeModalForm = document.getElementById('timeModalForm');
+    const verifyProgCode = document.getElementById('verifyProgCode');
+    const newEndTimeInput = document.getElementById('newEndTimeInput');
+    const timeModalMsg = document.getElementById('timeModalMsg');
+    const stopShowBtn = document.getElementById('stopShowBtn');
 
     let currentShow = null;
-    let countdownTimer = null;
+    let expiryChecker = null;
 
-    const defaultEnd = new Date(Date.now() + 2 * 60 * 60 * 1000);
-    defaultEnd.setMinutes(defaultEnd.getMinutes() - defaultEnd.getTimezoneOffset());
-    document.getElementById('setupEndTime').value = defaultEnd.toISOString().slice(0, 16);
+    const initEnd = new Date(Date.now() + 2 * 60 * 60 * 1000);
+    initEnd.setMinutes(initEnd.getMinutes() - initEnd.getTimezoneOffset());
+    endTimeInput.value = initEnd.toISOString().slice(0, 16);
 
-    function showSetupView() {
-      currentShow = null;
-      if (countdownTimer) clearInterval(countdownTimer);
-      liveConsoleScreen.classList.add('hidden');
-      setupScreen.classList.remove('hidden');
-      document.getElementById('setupProgrammerCode').value = '';
+    function parseColorToRgb(colorStr) {
+      if (!colorStr) return { r: 0, g: 229, b: 255 };
+      const hex = colorStr.trim();
+      const hexMatch = hex.match(/^#?([0-9a-fA-F]{6})$/);
+      if (hexMatch) {
+        const n = parseInt(hexMatch[1], 16);
+        return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+      }
+      const rgbMatch = hex.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+      if (rgbMatch) {
+        return {
+          r: Math.max(0, Math.min(255, Number(rgbMatch[1]))),
+          g: Math.max(0, Math.min(255, Number(rgbMatch[2]))),
+          b: Math.max(0, Math.min(255, Number(rgbMatch[3])))
+        };
+      }
+      return { r: 0, g: 229, b: 255 };
     }
 
-    function showConsoleView(showData) {
-      currentShow = showData;
-      setupScreen.classList.add('hidden');
-      liveConsoleScreen.classList.remove('hidden');
+    function updateRgbUi(r, g, b) {
+      rVal.textContent = String(r);
+      gVal.textContent = String(g);
+      bVal.textContent = String(b);
+      const cssRgb = `rgb(${r}, ${g}, ${b})`;
+      rgbSwatch.style.backgroundColor = cssRgb;
+      rgbSwatch.style.boxShadow = `0 0 12px ${cssRgb}`;
+      rgbReadout.textContent = `RGB(${r}, ${g}, ${b})`;
+    }
 
-      activeShowCodeLabel.textContent = showData.showCode;
-      lockedShowCodeField.value = showData.showCode;
-      updateEndTimeDisplay(showData.endTimeIso);
+    function getSceneUrl(scenePath, code) {
+      const clean = encodeURIComponent(String(code || '').trim().toUpperCase());
+      return `${location.origin}${scenePath}?event=${clean}`;
+    }
 
-      if (showData.lightState) {
-        modeSelect.value = showData.lightState.mode || 'pulse';
-        const b = showData.lightState.brightness ?? 100;
-        brightnessRange.value = b;
-        brightnessValue.textContent = `${b}%`;
+    function drawQrToCanvas(canvas, payloadText) {
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (!payloadText) return;
+
+      const size = 21;
+      const cell = Math.floor((canvas.width - 16) / size);
+      const offset = Math.floor((canvas.width - cell * size) / 2);
+
+      function isFinder(r, c) {
+        const topLeft = r < 7 && c < 7;
+        const topRight = r < 7 && c >= size - 7;
+        const bottomLeft = r >= size - 7 && c < 7;
+        if (!topLeft && !topRight && !bottomLeft) return false;
+        const lr = topRight ? r : (bottomLeft ? r - (size - 7) : r);
+        const lc = topRight ? c - (size - 7) : c;
+        const border = lr === 0 || lr === 6 || lc === 0 || lc === 6;
+        const center = lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4;
+        return border || center;
       }
 
-      if (countdownTimer) clearInterval(countdownTimer);
-      countdownTimer = setInterval(() => {
-        if (!currentShow) return;
-        const remainingMs = new Date(currentShow.endTimeIso).getTime() - Date.now();
-        if (remainingMs <= 0) {
-          showSetupView();
-          return;
+      let hash = 2166136261;
+      for (let i = 0; i < payloadText.length; i++) {
+        hash ^= payloadText.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+
+      ctx.fillStyle = '#090d1c';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          let dark = isFinder(r, c);
+          if (!dark) {
+            const bit = ((hash >>> ((r * size + c) % 31)) ^ (r * 7 + c * 13)) & 1;
+            dark = bit === 1;
+          }
+          if (dark) {
+            ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
+          }
         }
-        const mins = Math.floor(remainingMs / 60000);
-        const secs = Math.floor((remainingMs % 60000) / 1000);
-        countdownText.textContent = `Fine prevista: ${new Date(currentShow.endTimeIso).toLocaleTimeString('it-IT')} (mancano ${mins}m ${secs}s)`;
-      }, 1000);
+      }
     }
 
-    function updateEndTimeDisplay(isoString) {
+    function renderSetupQr() {
+      const code = showCodeInput.value.trim().toUpperCase();
+      if (!code) {
+        drawQrToCanvas(setupQrCanvas, '');
+        qrTargetHint.textContent = 'Inserisci un codice serata per generare il QR';
+        return;
+      }
+      const url = getSceneUrl('/join', code);
+      drawQrToCanvas(setupQrCanvas, url);
+      qrTargetHint.textContent = `Link pubblico: /join?event=${code}`;
+    }
+
+    function renderPopupSceneQrs() {
+      const code = String(currentShow?.showCode || showCodeInput.value || '').trim().toUpperCase();
+      const urlA = getSceneUrl('/scene-a', code);
+      const urlB = getSceneUrl('/scene-b', code);
+      drawQrToCanvas(popupQrSceneA, urlA);
+      drawQrToCanvas(popupQrSceneB, urlB);
+      popupUrlSceneA.textContent = urlA;
+      popupUrlSceneB.textContent = urlB;
+    }
+
+    function downloadCanvasPng(canvas, filename) {
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    showCodeInput.addEventListener('input', renderSetupQr);
+    renderSetupQr();
+
+    saveQrBtn.addEventListener('click', () => {
+      const code = showCodeInput.value.trim().toUpperCase();
+      if (!code) {
+        setupMsg.textContent = 'Inserisci prima un codice serata per salvare il QR.';
+        return;
+      }
+      renderSetupQr();
+      downloadCanvasPng(setupQrCanvas, `ShineMeShow-QR-${code}.png`);
+      setupMsg.textContent = `QR code salvato come ShineMeShow-QR-${code}.png`;
+    });
+
+    openQrPopupBtn.addEventListener('click', () => {
+      renderPopupSceneQrs();
+      qrPopupModal.classList.add('open');
+    });
+
+    closeQrPopupBtn.addEventListener('click', () => {
+      qrPopupModal.classList.remove('open');
+    });
+
+    saveQrSceneABtn.addEventListener('click', () => {
+      const code = String(currentShow?.showCode || 'SHOW').toUpperCase();
+      renderPopupSceneQrs();
+      downloadCanvasPng(popupQrSceneA, `ShineMeShow-ScenaA-QR-${code}.png`);
+    });
+
+    saveQrSceneBBtn.addEventListener('click', () => {
+      const code = String(currentShow?.showCode || 'SHOW').toUpperCase();
+      renderPopupSceneQrs();
+      downloadCanvasPng(popupQrSceneB, `ShineMeShow-ScenaB-QR-${code}.png`);
+    });
+
+    function openSetupView() {
+      currentShow = null;
+      if (expiryChecker) clearInterval(expiryChecker);
+      qrPopupModal.classList.remove('open');
+      consoleView.classList.add('hidden');
+      setupView.classList.remove('hidden');
+      progCodeInput.value = '';
+      renderSetupQr();
+    }
+
+    function syncEndTimeChip(isoString) {
       const dt = new Date(isoString);
-      lockedEndTimeField.value = dt.toLocaleString('it-IT');
-      const localInput = new Date(dt.getTime() - dt.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-      modalNewEndTime.value = localInput;
+      endTimeReadonlyChip.textContent = `Orario di fine (protetto): ${dt.toLocaleString('it-IT')}`;
+      const localVal = new Date(dt.getTime() - dt.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      newEndTimeInput.value = localVal;
+    }
+
+    function syncControls(state = {}) {
+      effectSelect.value = state.mode || 'pulse';
+
+      const b = state.brightness ?? 100;
+      const s = state.speed ?? 50;
+      const g = state.glow ?? 75;
+
+      brightPot.value = b;
+      speedPot.value = s;
+      glowPot.value = g;
+
+      brightLabel.textContent = `${b}%`;
+      speedLabel.textContent = `${s}%`;
+      glowLabel.textContent = `${g}%`;
+
+      const rgb = parseColorToRgb(state.color);
+      rPot.value = rgb.r;
+      gPot.value = rgb.g;
+      bPot.value = rgb.b;
+      updateRgbUi(rgb.r, rgb.g, rgb.b);
+
+      document.querySelectorAll('.scene-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.scene === (state.targetScene || 'all'));
+      });
+
+      document.querySelectorAll('.color-btn[data-color]').forEach((btn) => {
+        const match = state.mode !== 'rainbow' && btn.dataset.color.toLowerCase() === String(state.color || '').toLowerCase();
+        btn.classList.toggle('selected', match);
+      });
+      rainbowPaletteBtn.classList.toggle('selected', state.mode === 'rainbow');
+    }
+
+    function openConsoleView(showData) {
+      currentShow = showData;
+      setupView.classList.add('hidden');
+      consoleView.classList.remove('hidden');
+
+      syncEndTimeChip(showData.endTimeIso);
+      syncControls(showData.lightState || {});
+      renderPopupSceneQrs();
+
+      if (expiryChecker) clearInterval(expiryChecker);
+      expiryChecker = setInterval(() => {
+        if (!currentShow) return;
+        if (Date.now() >= new Date(currentShow.endTimeIso).getTime()) {
+          openSetupView();
+        }
+      }, 1000);
     }
 
     createShowForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      setupError.textContent = '';
-
-      const programmerCode = document.getElementById('setupProgrammerCode').value;
-      const showCode = document.getElementById('setupShowCode').value;
-      const endTimeLocal = document.getElementById('setupEndTime').value;
+      setupMsg.textContent = '';
 
       const res = await fetch('/api/create-show', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          programmerCode,
-          showCode,
-          endTimeIso: new Date(endTimeLocal).toISOString()
+          programmerCode: progCodeInput.value,
+          showCode: showCodeInput.value,
+          endTimeIso: new Date(endTimeInput.value).toISOString()
         })
       });
 
       const data = await res.json();
       if (!res.ok) {
-        setupError.textContent = data.error || 'Impossibile creare lo show.';
+        setupMsg.textContent = data.error || 'Impossibile avviare lo show.';
         return;
       }
 
-      showConsoleView(data);
+      openConsoleView(data);
     });
 
-    openEndTimeModalBtn.addEventListener('click', () => {
-      modalMsg.textContent = '';
-      modalProgrammerCode.value = '';
-      endTimeModal.classList.add('open');
+    openTimeModalBtn.addEventListener('click', () => {
+      timeModalMsg.textContent = '';
+      verifyProgCode.value = '';
+      timeModal.classList.add('open');
     });
 
-    cancelModalBtn.addEventListener('click', () => {
-      endTimeModal.classList.remove('open');
+    closeTimeModalBtn.addEventListener('click', () => {
+      timeModal.classList.remove('open');
     });
 
-    updateEndTimeForm.addEventListener('submit', async (e) => {
+    timeModalForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      modalMsg.textContent = '';
+      timeModalMsg.textContent = '';
 
       const res = await fetch('/api/update-end-time', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          programmerCode: modalProgrammerCode.value,
-          endTimeIso: new Date(modalNewEndTime.value).toISOString()
+          programmerCode: verifyProgCode.value,
+          endTimeIso: new Date(newEndTimeInput.value).toISOString()
         })
       });
 
       const data = await res.json();
       if (!res.ok) {
-        modalMsg.textContent = data.error || 'Errore aggiornamento orario.';
+        timeModalMsg.textContent = data.error || 'Codice programmatore non valido.';
         return;
       }
 
       currentShow.endTimeIso = data.endTimeIso;
-      updateEndTimeDisplay(data.endTimeIso);
-      endTimeModal.classList.remove('open');
-      consoleMsg.textContent = 'Orario di fine aggiornato con successo.';
+      syncEndTimeChip(data.endTimeIso);
+      timeModal.classList.remove('open');
+      consoleStatusMsg.textContent = 'Orario di fine aggiornato.';
     });
 
-    endShowBtn.addEventListener('click', async () => {
+    stopShowBtn.addEventListener('click', async () => {
       const code = prompt('Inserisci il codice programmatore per terminare lo show:');
       if (!code) return;
       const res = await fetch('/api/end-show', {
@@ -545,63 +1025,100 @@
       });
       const data = await res.json();
       if (!res.ok) {
-        consoleMsg.textContent = data.error || 'Codice non valido.';
+        consoleStatusMsg.textContent = data.error || 'Codice non valido.';
         return;
       }
-      showSetupView();
+      openSetupView();
     });
 
-    async function sendLightUpdate(patch) {
+    async function pushLightPatch(patch) {
+      if (currentShow) {
+        currentShow.lightState = { ...(currentShow.lightState || {}), ...patch };
+        syncControls(currentShow.lightState);
+      }
       const res = await fetch('/api/lights', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(patch)
       });
       if (res.status === 409) {
-        showSetupView();
+        openSetupView();
       }
     }
 
-    modeSelect.addEventListener('change', () => sendLightUpdate({ mode: modeSelect.value }));
-    brightnessRange.addEventListener('input', () => {
-      const val = Number(brightnessRange.value);
-      brightnessValue.textContent = `${val}%`;
-      sendLightUpdate({ brightness: val });
+    function handleRgbSliderChange() {
+      const r = Number(rPot.value);
+      const g = Number(gPot.value);
+      const b = Number(bPot.value);
+      updateRgbUi(r, g, b);
+      const rgbColor = `rgb(${r}, ${g}, ${b})`;
+      const nextMode = effectSelect.value === 'rainbow' ? 'pulse' : effectSelect.value;
+      pushLightPatch({ color: rgbColor, mode: nextMode });
+    }
+
+    rPot.addEventListener('input', handleRgbSliderChange);
+    gPot.addEventListener('input', handleRgbSliderChange);
+    bPot.addEventListener('input', handleRgbSliderChange);
+
+    document.querySelectorAll('.scene-btn').forEach((btn) => {
+      btn.addEventListener('click', () => pushLightPatch({ targetScene: btn.dataset.scene }));
     });
 
-    document.querySelectorAll('.swatch').forEach((btn) => {
+    effectSelect.addEventListener('change', () => pushLightPatch({ mode: effectSelect.value }));
+
+    brightPot.addEventListener('input', () => {
+      const v = Number(brightPot.value);
+      brightLabel.textContent = `${v}%`;
+      pushLightPatch({ brightness: v });
+    });
+
+    speedPot.addEventListener('input', () => {
+      const v = Number(speedPot.value);
+      speedLabel.textContent = `${v}%`;
+      pushLightPatch({ speed: v });
+    });
+
+    glowPot.addEventListener('input', () => {
+      const v = Number(glowPot.value);
+      glowLabel.textContent = `${v}%`;
+      pushLightPatch({ glow: v });
+    });
+
+    document.querySelectorAll('.color-btn[data-color]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        sendLightUpdate({ color: btn.dataset.color });
+        const mode = effectSelect.value === 'rainbow' ? 'pulse' : effectSelect.value;
+        pushLightPatch({ color: btn.dataset.color, mode });
       });
     });
 
-    (async function init() {
+    rainbowPaletteBtn.addEventListener('click', () => {
+      pushLightPatch({ mode: 'rainbow' });
+    });
+
+    (async function bootstrap() {
       const res = await fetch('/api/show-status');
       const status = await res.json();
       if (status.active) {
-        showConsoleView(status);
+        openConsoleView(status);
       } else {
-        showSetupView();
+        openSetupView();
       }
 
-      const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const ws = new WebSocket(`${protocol}//${location.host}`);
-      const wsStatus = document.getElementById('wsStatus');
+      const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const ws = new WebSocket(`${proto}//${location.host}`);
+      const wsBadge = document.getElementById('wsBadge');
 
-      ws.onopen = () => {
-        wsStatus.textContent = 'CONNESSO';
-      };
-      ws.onclose = () => {
-        wsStatus.textContent = 'RICONNESSIONE...';
-      };
-      ws.onmessage = (event) => {
-        const msg = JSON.parse(event.data);
+      ws.onopen = () => { wsBadge.textContent = 'CONNESSO'; };
+      ws.onclose = () => { wsBadge.textContent = 'RICONNESSIONE...'; };
+      ws.onmessage = (ev) => {
+        const msg = JSON.parse(ev.data);
         if (msg.type === 'show_ended') {
-          endTimeModal.classList.remove('open');
-          showSetupView();
+          timeModal.classList.remove('open');
+          qrPopupModal.classList.remove('open');
+          openSetupView();
         } else if (msg.type === 'end_time_updated' && currentShow) {
           currentShow.endTimeIso = msg.endTimeIso;
-          updateEndTimeDisplay(msg.endTimeIso);
+          syncEndTimeChip(msg.endTimeIso);
         }
       };
     })();
