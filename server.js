@@ -100,10 +100,14 @@ app.post('/api/create-show', (req, res) => {
     endTimeIso: new Date(endMs).toISOString(),
     lightState: {
       screen: 'active',
+      targetScene: 'all',
       color: '#00E5FF',
       secondaryColor: '#FF4FD8',
       mode: 'pulse',
-      brightness: 100
+      brightness: 100,
+      speed: 50,
+      strobeSpeed: 55,
+      glow: 75
     }
   };
 
@@ -152,14 +156,18 @@ app.post('/api/lights', (req, res) => {
     return res.status(409).json({ error: 'Lo show è terminato.' });
   }
 
-  const { color, secondaryColor, mode, brightness, screen } = req.body || {};
+  const body = req.body || {};
   activeShow.lightState = {
     ...activeShow.lightState,
-    ...(color ? { color } : {}),
-    ...(secondaryColor ? { secondaryColor } : {}),
-    ...(mode ? { mode } : {}),
-    ...(typeof brightness === 'number' ? { brightness } : {}),
-    ...(screen ? { screen } : {})
+    ...(body.color ? { color: body.color } : {}),
+    ...(body.secondaryColor ? { secondaryColor: body.secondaryColor } : {}),
+    ...(body.mode ? { mode: body.mode } : {}),
+    ...(body.targetScene ? { targetScene: body.targetScene } : {}),
+    ...(typeof body.brightness === 'number' ? { brightness: body.brightness } : {}),
+    ...(typeof body.speed === 'number' ? { speed: body.speed } : {}),
+    ...(typeof body.strobeSpeed === 'number' ? { strobeSpeed: body.strobeSpeed } : {}),
+    ...(typeof body.glow === 'number' ? { glow: body.glow } : {}),
+    ...(body.screen ? { screen: body.screen } : {})
   };
 
   broadcast({
