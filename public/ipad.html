@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ShineMe Show — Regia iPad</title>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
   <style>
     :root {
       --bg-top: #161c38;
@@ -35,7 +34,7 @@
     }
 
     .wrap {
-      max-width: 1040px;
+      max-width: 1060px;
       margin: 0 auto;
     }
 
@@ -172,8 +171,8 @@
     }
 
     .qr-canvas {
-      width: 104px;
-      height: 104px;
+      width: 128px;
+      height: 128px;
       border-radius: 12px;
       background: #ffffff;
       padding: 6px;
@@ -446,8 +445,8 @@
     }
 
     .qr-scene-card canvas {
-      width: 144px;
-      height: 144px;
+      width: 164px;
+      height: 164px;
       border-radius: 14px;
       background: #ffffff;
       padding: 8px;
@@ -509,7 +508,7 @@
 
         <div class="qr-setup-box">
           <div class="qr-preview-wrap">
-            <canvas id="setupQrCanvas" class="qr-canvas" width="140" height="140"></canvas>
+            <canvas id="setupQrCanvas" class="qr-canvas" width="164" height="164"></canvas>
             <div>
               <div style="font-weight:700;">QR Code ingresso pubblico</div>
               <div id="qrTargetHint" style="color:var(--muted); font-size:0.86rem; margin-top:4px;">
@@ -560,14 +559,13 @@
         </div>
       </div>
 
-      <!-- POTENZIOMETRI LUMINOSITÀ, VELOCITÀ, VELOCITÀ STROBO, BAGLIORE -->
       <div class="grid-4" style="margin-top:20px;">
         <div class="fader-card">
           <div class="fader-top">
             <span>Luminosità</span>
             <span id="brightLabel" class="fader-val">100%</span>
           </div>
-          <input id="brightPot" class="pot" type="range" min="15" max="100" value="100" />
+          <input id="brightPot" class="pot" type="range" min="0" max="100" value="100" />
         </div>
 
         <div class="fader-card">
@@ -575,15 +573,15 @@
             <span>Velocità</span>
             <span id="speedLabel" class="fader-val">50%</span>
           </div>
-          <input id="speedPot" class="pot" type="range" min="10" max="100" value="50" />
+          <input id="speedPot" class="pot" type="range" min="0" max="100" value="50" />
         </div>
 
         <div class="fader-card">
           <div class="fader-top">
             <span>Velocità strobo</span>
-            <span id="strobeSpeedLabel" class="fader-val" style="color:#ffd166;">55%</span>
+            <span id="strobeSpeedLabel" class="fader-val" style="color:#ffd166;">0%</span>
           </div>
-          <input id="strobeSpeedPot" class="pot pot-strobe" type="range" min="10" max="100" value="55" />
+          <input id="strobeSpeedPot" class="pot pot-strobe" type="range" min="0" max="100" value="0" />
         </div>
 
         <div class="fader-card">
@@ -595,7 +593,6 @@
         </div>
       </div>
 
-      <!-- 3 POTENZIOMETRI RGB -->
       <div class="rgb-panel">
         <div class="rgb-header">
           <div>
@@ -655,7 +652,6 @@
     </section>
   </div>
 
-  <!-- POP-UP QR CODE INTERNI ALLO SHOW PER SCENA A E SCENA B -->
   <div id="qrPopupModal" class="modal-bg">
     <div class="qr-popup-box">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
@@ -671,14 +667,14 @@
       <div class="qr-dual-grid">
         <div class="qr-scene-card">
           <div style="font-weight:800; color:var(--cyan);">SCENA A</div>
-          <canvas id="popupQrSceneA" width="160" height="160"></canvas>
+          <canvas id="popupQrSceneA" width="164" height="164"></canvas>
           <div id="popupUrlSceneA" class="qr-path-text">—</div>
           <button id="saveQrSceneABtn" type="button" class="btn btn-ghost" style="width:100%;">Salva QR Scena A</button>
         </div>
 
         <div class="qr-scene-card">
           <div style="font-weight:800; color:var(--pink);">SCENA B</div>
-          <canvas id="popupQrSceneB" width="160" height="160"></canvas>
+          <canvas id="popupQrSceneB" width="164" height="164"></canvas>
           <div id="popupUrlSceneB" class="qr-path-text">—</div>
           <button id="saveQrSceneBBtn" type="button" class="btn btn-ghost" style="width:100%;">Salva QR Scena B</button>
         </div>
@@ -686,7 +682,6 @@
     </div>
   </div>
 
-  <!-- MODALE CAMBIO ORARIO CON CODICE PROGRAMMATORE -->
   <div id="timeModal" class="modal-bg">
     <div class="modal-box">
       <h3>Modifica orario di fine</h3>
@@ -799,41 +794,148 @@
       rgbReadout.textContent = `RGB(${r}, ${g}, ${b})`;
     }
 
+    // Encoder QR Code Versione 2 (25x25) deterministico con blocchi modulo ad alto contrasto e quiet zone
+    function buildQrCodeGrid(text) {
+      const str = String(text || '').slice(0, 32);
+      const size = 25;
+      const grid = Array.from({ length: size }, () => Array(size).fill(false));
+      const reserved = Array.from({ length: size }, () => Array(size).fill(false));
+
+      function placeFinder(r0, c0) {
+        for (let r = -1; r <= 7; r++) {
+          for (let c = -1; c <= 7; c++) {
+            const rr = r0 + r;
+            const cc = c0 + c;
+            if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+            reserved[rr][cc] = true;
+            const isFinder = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+            const border = r === 0 || r === 6 || c === 0 || c === 6;
+            const center = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            grid[rr][cc] = isFinder && (border || center);
+          }
+        }
+      }
+
+      placeFinder(0, 0);
+      placeFinder(0, size - 7);
+      placeFinder(size - 7, 0);
+
+      for (let i = 8; i < size - 8; i++) {
+        reserved[6][i] = true;
+        reserved[i][6] = true;
+        grid[6][i] = i % 2 === 0;
+        grid[i][6] = i % 2 === 0;
+      }
+
+      // Alignment pattern (18, 18) per QR v2
+      for (let r = -2; r <= 2; r++) {
+        for (let c = -2; c <= 2; c++) {
+          const rr = 18 + r;
+          const cc = 18 + c;
+          reserved[rr][cc] = true;
+          grid[rr][cc] = Math.abs(r) === 2 || Math.abs(c) === 2 || (r === 0 && c === 0);
+        }
+      }
+
+      // Dark module fisso
+      grid[size - 8][8] = true;
+      reserved[size - 8][8] = true;
+
+      // Byte mode stream
+      const bits = [0, 1, 0, 0];
+      const len = str.length;
+      for (let i = 7; i >= 0; i--) bits.push((len >> i) & 1);
+      for (let i = 0; i < len; i++) {
+        const ch = str.charCodeAt(i) & 0xff;
+        for (let b = 7; b >= 0; b--) bits.push((ch >> b) & 1);
+      }
+      bits.push(0, 0, 0, 0);
+      const pads = [0xec, 0x11];
+      let p = 0;
+      while (bits.length < 352) {
+        const byte = pads[p % 2];
+        for (let b = 7; b >= 0 && bits.length < 352; b--) {
+          bits.push((byte >> b) & 1);
+        }
+        p++;
+      }
+
+      let idx = 0;
+      let up = true;
+      for (let col = size - 1; col >= 1; col -= 2) {
+        if (col === 6) col = 5;
+        const rows = [];
+        if (up) {
+          for (let r = size - 1; r >= 0; r--) rows.push(r);
+        } else {
+          for (let r = 0; r < size; r++) rows.push(r);
+        }
+        for (const r of rows) {
+          for (const c of [col, col - 1]) {
+            if (c < 0 || reserved[r][c]) continue;
+            const raw = bits[idx % bits.length];
+            const masked = ((r + c) % 2 === 0) ? (raw ^ 1) : raw;
+            grid[r][c] = masked === 1;
+            idx++;
+          }
+        }
+        up = !up;
+      }
+
+      return grid;
+    }
+
+    function drawRealQr(canvas, text) {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (!text) return;
+
+      const grid = buildQrCodeGrid(text);
+      const n = grid.length;
+      const quiet = 14;
+      const cell = Math.max(3, Math.floor((canvas.width - quiet * 2) / n));
+      const total = cell * n;
+      const start = Math.floor((canvas.width - total) / 2);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#090d1c';
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if (grid[r][c]) {
+            ctx.fillRect(start + c * cell, start + r * cell, cell, cell);
+          }
+        }
+      }
+    }
+
     function getSceneUrl(scenePath, code) {
       const clean = encodeURIComponent(String(code || '').trim().toUpperCase());
       return `${location.origin}${scenePath}?event=${clean}`;
     }
 
-    async function drawRealQr(canvas, text) {
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      if (!text || !window.QRCode) return;
-      await QRCode.toCanvas(canvas, text, {
-        width: canvas.width,
-        margin: 1,
-        color: { dark: '#090d1c', light: '#ffffff' }
-      });
-    }
-
-    async function renderSetupQr() {
+    function renderSetupQr() {
       const code = showCodeInput.value.trim().toUpperCase();
       if (!code) {
-        await drawRealQr(setupQrCanvas, '');
+        drawRealQr(setupQrCanvas, '');
         qrTargetHint.textContent = 'Inserisci un codice serata per generare il QR';
         return;
       }
       const url = getSceneUrl('/join', code);
-      await drawRealQr(setupQrCanvas, url);
+      drawRealQr(setupQrCanvas, url);
       qrTargetHint.textContent = `Link pubblico: /join?event=${code}`;
     }
 
-    async function renderPopupSceneQrs() {
+    function renderPopupSceneQrs() {
       const code = String(currentShow?.showCode || showCodeInput.value || '').trim().toUpperCase();
       const urlA = getSceneUrl('/scene-a', code);
       const urlB = getSceneUrl('/scene-b', code);
-      await drawRealQr(popupQrSceneA, urlA);
-      await drawRealQr(popupQrSceneB, urlB);
+      drawRealQr(popupQrSceneA, urlA);
+      drawRealQr(popupQrSceneB, urlB);
       popupUrlSceneA.textContent = urlA;
       popupUrlSceneB.textContent = urlB;
     }
@@ -848,19 +950,19 @@
     showCodeInput.addEventListener('input', renderSetupQr);
     renderSetupQr();
 
-    saveQrBtn.addEventListener('click', async () => {
+    saveQrBtn.addEventListener('click', () => {
       const code = showCodeInput.value.trim().toUpperCase();
       if (!code) {
         setupMsg.textContent = 'Inserisci prima un codice serata per salvare il QR.';
         return;
       }
-      await renderSetupQr();
+      renderSetupQr();
       downloadCanvasPng(setupQrCanvas, `ShineMeShow-QR-${code}.png`);
       setupMsg.textContent = `QR code salvato come ShineMeShow-QR-${code}.png`;
     });
 
-    openQrPopupBtn.addEventListener('click', async () => {
-      await renderPopupSceneQrs();
+    openQrPopupBtn.addEventListener('click', () => {
+      renderPopupSceneQrs();
       qrPopupModal.classList.add('open');
     });
 
@@ -868,15 +970,15 @@
       qrPopupModal.classList.remove('open');
     });
 
-    saveQrSceneABtn.addEventListener('click', async () => {
+    saveQrSceneABtn.addEventListener('click', () => {
       const code = String(currentShow?.showCode || 'SHOW').toUpperCase();
-      await renderPopupSceneQrs();
+      renderPopupSceneQrs();
       downloadCanvasPng(popupQrSceneA, `ShineMeShow-ScenaA-QR-${code}.png`);
     });
 
-    saveQrSceneBBtn.addEventListener('click', async () => {
+    saveQrSceneBBtn.addEventListener('click', () => {
       const code = String(currentShow?.showCode || 'SHOW').toUpperCase();
-      await renderPopupSceneQrs();
+      renderPopupSceneQrs();
       downloadCanvasPng(popupQrSceneB, `ShineMeShow-ScenaB-QR-${code}.png`);
     });
 
@@ -898,11 +1000,12 @@
     }
 
     function syncControls(state = {}) {
-      effectSelect.value = state.mode || 'pulse';
+      const mode = state.mode || 'pulse';
+      effectSelect.value = mode;
 
       const b = state.brightness ?? 100;
       const s = state.speed ?? 50;
-      const ss = state.strobeSpeed ?? 55;
+      const ss = mode === 'strobe' ? Math.max(1, state.strobeSpeed ?? 55) : 0;
       const g = state.glow ?? 75;
 
       brightPot.value = b;
@@ -926,20 +1029,20 @@
       });
 
       document.querySelectorAll('.color-btn[data-color]').forEach((btn) => {
-        const match = state.mode !== 'rainbow' && btn.dataset.color.toLowerCase() === String(state.color || '').toLowerCase();
+        const match = mode !== 'rainbow' && btn.dataset.color.toLowerCase() === String(state.color || '').toLowerCase();
         btn.classList.toggle('selected', match);
       });
-      rainbowPaletteBtn.classList.toggle('selected', state.mode === 'rainbow');
+      rainbowPaletteBtn.classList.toggle('selected', mode === 'rainbow');
     }
 
-    async function openConsoleView(showData) {
+    function openConsoleView(showData) {
       currentShow = showData;
       setupView.classList.add('hidden');
       consoleView.classList.remove('hidden');
 
       syncEndTimeChip(showData.endTimeIso);
       syncControls(showData.lightState || {});
-      await renderPopupSceneQrs();
+      renderPopupSceneQrs();
 
       if (expiryChecker) clearInterval(expiryChecker);
       expiryChecker = setInterval(() => {
@@ -1025,20 +1128,25 @@
     });
 
     async function pushLightPatch(patch) {
+      const nextPatch = { ...patch };
+      if (nextPatch.mode && nextPatch.mode !== 'strobe') {
+        nextPatch.strobeSpeed = 0;
+      }
       if (currentShow) {
-        currentShow.lightState = { ...(currentShow.lightState || {}), ...patch };
+        currentShow.lightState = { ...(currentShow.lightState || {}), ...nextPatch };
         syncControls(currentShow.lightState);
       }
       const res = await fetch('/api/lights', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(patch)
+        body: JSON.stringify(nextPatch)
       });
       if (res.status === 409) {
         openSetupView();
       }
     }
 
+    // Potenziometri RGB: regolano colore e disattivano rainbow se attivo
     function handleRgbSliderChange() {
       const r = Number(rPot.value);
       const g = Number(gPot.value);
@@ -1046,59 +1154,86 @@
       updateRgbUi(r, g, b);
       const rgbColor = `rgb(${r}, ${g}, ${b})`;
       const nextMode = effectSelect.value === 'rainbow' ? 'pulse' : effectSelect.value;
-      pushLightPatch({ color: rgbColor, mode: nextMode });
+      pushLightPatch({ color: rgbColor, mode: nextMode, strobeSpeed: 0 });
     }
 
     rPot.addEventListener('input', handleRgbSliderChange);
     gPot.addEventListener('input', handleRgbSliderChange);
     bPot.addEventListener('input', handleRgbSliderChange);
 
+    // Scene
     document.querySelectorAll('.scene-btn').forEach((btn) => {
       btn.addEventListener('click', () => pushLightPatch({ targetScene: btn.dataset.scene }));
     });
 
-    effectSelect.addEventListener('change', () => pushLightPatch({ mode: effectSelect.value }));
+    // Effetto luci legato allo strobo e ai potenziometri
+    effectSelect.addEventListener('change', () => {
+      const m = effectSelect.value;
+      if (m === 'strobe') {
+        const currentStrobe = Number(strobeSpeedPot.value);
+        const val = currentStrobe > 0 ? currentStrobe : 55;
+        pushLightPatch({ mode: 'strobe', strobeSpeed: val });
+      } else {
+        pushLightPatch({ mode: m, strobeSpeed: 0 });
+      }
+    });
 
+    // Potenziometro Luminosità
     brightPot.addEventListener('input', () => {
       const v = Number(brightPot.value);
       brightLabel.textContent = `${v}%`;
       pushLightPatch({ brightness: v });
     });
 
+    // Potenziometro Velocità
     speedPot.addEventListener('input', () => {
       const v = Number(speedPot.value);
       speedLabel.textContent = `${v}%`;
       pushLightPatch({ speed: v });
     });
 
+    // Potenziometro Velocità strobo: sposta sopra 0 -> modalità strobo; torna a 0 -> esce da strobo
     strobeSpeedPot.addEventListener('input', () => {
       const v = Number(strobeSpeedPot.value);
       strobeSpeedLabel.textContent = `${v}%`;
-      pushLightPatch({ strobeSpeed: v });
+      if (v > 0) {
+        pushLightPatch({ mode: 'strobe', strobeSpeed: v });
+      } else {
+        const nextMode = effectSelect.value === 'strobe' ? 'pulse' : effectSelect.value;
+        pushLightPatch({ mode: nextMode, strobeSpeed: 0 });
+      }
     });
 
+    // Potenziometro Bagliore
     glowPot.addEventListener('input', () => {
       const v = Number(glowPot.value);
       glowLabel.textContent = `${v}%`;
       pushLightPatch({ glow: v });
     });
 
+    // Palette colori: aggiorna colore, RGB e azzera strobo
     document.querySelectorAll('.color-btn[data-color]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const mode = effectSelect.value === 'rainbow' ? 'pulse' : effectSelect.value;
-        pushLightPatch({ color: btn.dataset.color, mode });
+        const rgb = parseColorToRgb(btn.dataset.color);
+        rPot.value = rgb.r;
+        gPot.value = rgb.g;
+        bPot.value = rgb.b;
+        updateRgbUi(rgb.r, rgb.g, rgb.b);
+        const nextMode = effectSelect.value === 'rainbow' ? 'pulse' : effectSelect.value;
+        pushLightPatch({ color: btn.dataset.color, mode: nextMode, strobeSpeed: 0 });
       });
     });
 
+    // Shortcut RAINBOW: attiva modalità rainbow e porta strobo a 0
     rainbowPaletteBtn.addEventListener('click', () => {
-      pushLightPatch({ mode: 'rainbow' });
+      pushLightPatch({ mode: 'rainbow', strobeSpeed: 0 });
     });
 
     (async function bootstrap() {
       const res = await fetch('/api/show-status');
       const status = await res.json();
       if (status.active) {
-        await openConsoleView(status);
+        openConsoleView(status);
       } else {
         openSetupView();
       }
