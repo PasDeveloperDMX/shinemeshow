@@ -131,15 +131,9 @@
     }
 
     @keyframes rainbowHueSmooth {
-      0% {
-        filter: hue-rotate(0deg) brightness(var(--fx-glow)) saturate(var(--fx-saturate));
-      }
-      50% {
-        filter: hue-rotate(180deg) brightness(var(--fx-glow)) saturate(var(--fx-saturate));
-      }
-      100% {
-        filter: hue-rotate(360deg) brightness(var(--fx-glow)) saturate(var(--fx-saturate));
-      }
+      0% { filter: hue-rotate(0deg) brightness(var(--fx-glow)) saturate(var(--fx-saturate)); }
+      50% { filter: hue-rotate(180deg) brightness(var(--fx-glow)) saturate(var(--fx-saturate)); }
+      100% { filter: hue-rotate(360deg) brightness(var(--fx-glow)) saturate(var(--fx-saturate)); }
     }
 
     #endedScreen {
@@ -164,16 +158,14 @@
     <div class="card">
       <h1 style="margin:0 0 8px;">SHINEME SHOW</h1>
       <p style="color:#c5d2f7; margin:0 0 18px;">
-        Inserisci il codice serata oppure apri la fotocamera, inquadra il QR e catturalo per analizzarlo.
+        Scansiona il QR code oppure inserisci il codice serata per entrare.
       </p>
 
       <input id="codeInput" type="text" placeholder="Codice serata (es. CONCERTO01)" />
       <button id="joinBtn" type="button" class="btn btn-primary">Entra nello show</button>
-      <button id="startCamBtn" type="button" class="btn btn-outline">Apri fotocamera QR</button>
-      <button id="captureQrBtn" type="button" class="btn btn-outline hidden">Scatta e analizza QR</button>
+      <button id="startCamBtn" type="button" class="btn btn-outline">Scansiona QR con fotocamera</button>
 
       <video id="qrVideo" class="hidden" playsinline></video>
-      <canvas id="captureCanvas" class="hidden"></canvas>
       <div id="joinStatus" style="margin-top:12px; color:#ffd166; font-size:0.92rem;"></div>
     </div>
   </section>
@@ -186,7 +178,7 @@
       <span class="ended-pill">EVENTO CONCLUSO</span>
       <h1 style="margin:0 0 10px;">Show terminato</h1>
       <p style="color:#c5d2f7; line-height:1.5; margin:0 0 18px;">
-        Grazie per aver illuminato la serata con <strong>ShineMe Show</strong>. Le luci dello show sono ora disattivate.
+        Grazie per aver illuminato la serata con <strong>ShineMe Show</strong>.
       </p>
       <button id="backToJoinBtn" type="button" class="btn btn-outline">Torna all'ingresso</button>
     </div>
@@ -201,9 +193,7 @@
     const codeInput = document.getElementById('codeInput');
     const joinBtn = document.getElementById('joinBtn');
     const startCamBtn = document.getElementById('startCamBtn');
-    const captureQrBtn = document.getElementById('captureQrBtn');
     const qrVideo = document.getElementById('qrVideo');
-    const captureCanvas = document.getElementById('captureCanvas');
     const joinStatus = document.getElementById('joinStatus');
     const backToJoinBtn = document.getElementById('backToJoinBtn');
 
@@ -226,10 +216,8 @@
         camStream = null;
       }
       qrVideo.classList.add('hidden');
-      captureQrBtn.classList.add('hidden');
     }
 
-    // Canale Bianco indipendente da RGB: se whitePct > 0, restituisce bianco puro (#FFFFFF)
     function computeEffectiveColor(lightState) {
       const whitePct = Math.max(0, Math.min(100, lightState.white ?? 0));
       if (whitePct > 0) {
@@ -275,7 +263,7 @@
         : (0.95 + (glowPct / 100) * 0.55).toFixed(2);
       const satFactor = isWhiteActive ? '0' : (0.95 + (glowPct / 100) * 0.45).toFixed(2);
       const opacityVal = isWhiteActive
-        ? Math.max(0.2, whitePct / 100)
+        ? Math.max(0.25, whitePct / 100)
         : (brightnessPct === 0 ? 0.08 : Math.max(0.15, brightnessPct / 100));
 
       activeLightScreen.style.setProperty('--rainbow-cycle', `${rainbowCycleSec}s`);
@@ -289,27 +277,20 @@
       activeLightScreen.style.backgroundColor = effectiveColor;
 
       if (isWhiteActive) {
-        if (mode === 'strobe' && strobePct > 0) {
-          activeLightScreen.classList.add('strobe-anim');
-        }
+        if (mode === 'strobe' && strobePct > 0) activeLightScreen.classList.add('strobe-anim');
         return;
       }
 
-      if (mode === 'rainbow') {
-        activeLightScreen.classList.add('rainbow-smooth-anim');
-      } else if (mode === 'pulse') {
-        activeLightScreen.classList.add('pulse-anim');
-      } else if (mode === 'strobe' && strobePct > 0) {
-        activeLightScreen.classList.add('strobe-anim');
-      } else if (mode === 'wave') {
-        activeLightScreen.classList.add('wave-anim');
-      }
+      if (mode === 'rainbow') activeLightScreen.classList.add('rainbow-smooth-anim');
+      else if (mode === 'pulse') activeLightScreen.classList.add('pulse-anim');
+      else if (mode === 'strobe' && strobePct > 0) activeLightScreen.classList.add('strobe-anim');
+      else if (mode === 'wave') activeLightScreen.classList.add('wave-anim');
     }
 
     async function tryJoinWithCode(rawCode) {
       const code = String(rawCode || '').trim().toUpperCase();
       if (!code) {
-        joinStatus.textContent = 'Inserisci o inquadra un codice serata.';
+        joinStatus.textContent = 'Inserisci o scansiona un codice serata.';
         return;
       }
 
@@ -331,151 +312,13 @@
       applyLightState(status.lightState);
     }
 
-    function extractCodeFromPayload(rawValue) {
+    function extractCodeFromQrValue(rawValue) {
       try {
         const parsed = new URL(rawValue);
         return parsed.searchParams.get('event') || parsed.searchParams.get('code') || rawValue;
       } catch (_) {
         const m = String(rawValue || '').match(/[?&](?:event|code)=([^&]+)/i);
         return m ? decodeURIComponent(m[1]) : rawValue;
-      }
-    }
-
-    // Decoder QR leggero su canvas per leggere la griglia 25x25 anche senza BarcodeDetector
-    function decodeCanvasQrFallback(canvas) {
-      const w = canvas.width;
-      const h = canvas.height;
-      if (!w || !h) return null;
-      const ctx = canvas.getContext('2d');
-      const img = ctx.getImageData(0, 0, w, h).data;
-
-      const lum = new Uint8Array(w * h);
-      let sum = 0;
-      for (let i = 0; i < w * h; i++) {
-        const p = i * 4;
-        const y = Math.round(0.299 * img[p] + 0.587 * img[p + 1] + 0.114 * img[p + 2]);
-        lum[i] = y;
-        sum += y;
-      }
-      const threshold = Math.max(60, Math.min(200, Math.round(sum / (w * h))));
-      const darkAt = (x, y) => {
-        const xi = Math.max(0, Math.min(w - 1, Math.round(x)));
-        const yi = Math.max(0, Math.min(h - 1, Math.round(y)));
-        return lum[yi * w + xi] < threshold;
-      };
-
-      const size = 25;
-      const sampleSizes = [140, 164, 196, 224, 260, 300];
-      for (const boxSize of sampleSizes) {
-        if (boxSize > Math.min(w, h)) continue;
-        const ox = Math.floor((w - boxSize) / 2);
-        const oy = Math.floor((h - boxSize) / 2);
-        const cell = boxSize / size;
-        if (cell < 3) continue;
-
-        const grid = Array.from({ length: size }, (_, r) =>
-          Array.from({ length: size }, (_, c) => darkAt(ox + (c + 0.5) * cell, oy + (r + 0.5) * cell))
-        );
-
-        const reserved = Array.from({ length: size }, () => Array(size).fill(false));
-        for (const [r0, c0] of [[0, 0], [0, size - 7], [size - 7, 0]]) {
-          for (let r = -1; r <= 7; r++) {
-            for (let c = -1; c <= 7; c++) {
-              const rr = r0 + r, cc = c0 + c;
-              if (rr >= 0 && rr < size && cc >= 0 && cc < size) reserved[rr][cc] = true;
-            }
-          }
-        }
-        for (let i = 8; i < size - 8; i++) {
-          reserved[6][i] = true;
-          reserved[i][6] = true;
-        }
-        for (let r = 16; r <= 20; r++) {
-          for (let c = 16; c <= 20; c++) reserved[r][c] = true;
-        }
-        reserved[size - 8][8] = true;
-
-        const bits = [];
-        let up = true;
-        for (let col = size - 1; col >= 1; col -= 2) {
-          if (col === 6) col = 5;
-          const rows = [];
-          if (up) {
-            for (let r = size - 1; r >= 0; r--) rows.push(r);
-          } else {
-            for (let r = 0; r < size; r++) rows.push(r);
-          }
-          for (const r of rows) {
-            for (const c of [col, col - 1]) {
-              if (c < 0 || reserved[r][c]) continue;
-              const bit = grid[r][c] ? 1 : 0;
-              bits.push(((r + c) % 2 === 0) ? (bit ^ 1) : bit);
-            }
-          }
-          up = !up;
-        }
-
-        if (bits.length >= 12) {
-          const mode = (bits[0] << 3) | (bits[1] << 2) | (bits[2] << 1) | bits[3];
-          if (mode === 4) {
-            let charLen = 0;
-            for (let i = 4; i < 12; i++) charLen = (charLen << 1) | bits[i];
-            if (charLen > 0 && charLen <= 32 && 12 + charLen * 8 <= bits.length) {
-              let out = '';
-              let validAscii = true;
-              for (let k = 0; k < charLen; k++) {
-                let codeByte = 0;
-                for (let b = 0; b < 8; b++) codeByte = (codeByte << 1) | bits[12 + k * 8 + b];
-                if (codeByte < 32 || codeByte > 126) {
-                  validAscii = false;
-                  break;
-                }
-                out += String.fromCharCode(codeByte);
-              }
-              if (validAscii && out.length >= 3) {
-                return out;
-              }
-            }
-          }
-        }
-      }
-      return null;
-    }
-
-    async function detectQrFromCanvas(canvas) {
-      if ('BarcodeDetector' in window) {
-        try {
-          const detector = new BarcodeDetector({ formats: ['qr_code'] });
-          const codes = await detector.detect(canvas);
-          if (codes && codes.length > 0 && codes[0].rawValue) {
-            return codes[0].rawValue;
-          }
-        } catch (_) {}
-      }
-      return decodeCanvasQrFallback(canvas);
-    }
-
-    async function analyzeCapturedFrame() {
-      if (!qrVideo || qrVideo.readyState < 2) {
-        joinStatus.textContent = 'Attendi che il video della fotocamera sia visibile prima di scattare.';
-        return;
-      }
-
-      const w = qrVideo.videoWidth || 640;
-      const h = qrVideo.videoHeight || 480;
-      captureCanvas.width = w;
-      captureCanvas.height = h;
-      const ctx = captureCanvas.getContext('2d');
-      ctx.drawImage(qrVideo, 0, 0, w, h);
-
-      const rawQr = await detectQrFromCanvas(captureCanvas);
-      if (rawQr) {
-        const extracted = extractCodeFromPayload(rawQr).trim().toUpperCase();
-        codeInput.value = extracted;
-        joinStatus.textContent = `QR letto: ${extracted}`;
-        await tryJoinWithCode(extracted);
-      } else {
-        joinStatus.textContent = 'QR non rilevato nello scatto: centra il QR nello schermo e riprova.';
       }
     }
 
@@ -486,11 +329,14 @@
       showOnly(joinScreen);
     });
 
-    captureQrBtn.addEventListener('click', analyzeCapturedFrame);
-
     startCamBtn.addEventListener('click', async () => {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        joinStatus.textContent = 'Fotocamera non disponibile su questo browser: inserisci il codice a mano.';
+        joinStatus.textContent = 'Fotocamera non disponibile: inserisci il codice serata.';
+        return;
+      }
+
+      if (!('BarcodeDetector' in window)) {
+        joinStatus.textContent = 'Usa la fotocamera del telefono per inquadrare il QR (aprirà il link con il codice automaticamente) oppure scrivi il codice qui sopra.';
         return;
       }
 
@@ -501,28 +347,22 @@
         });
         qrVideo.srcObject = camStream;
         qrVideo.classList.remove('hidden');
-        captureQrBtn.classList.remove('hidden');
         await qrVideo.play();
-        joinStatus.textContent = 'Inquadra il QR oppure premi "Scatta e analizza QR".';
+        joinStatus.textContent = 'Inquadra il QR code...';
 
+        const detector = new BarcodeDetector({ formats: ['qr_code'] });
         scanInterval = setInterval(async () => {
-          if (qrVideo.readyState < 2) return;
-          const w = qrVideo.videoWidth || 640;
-          const h = qrVideo.videoHeight || 480;
-          captureCanvas.width = w;
-          captureCanvas.height = h;
-          const ctx = captureCanvas.getContext('2d');
-          ctx.drawImage(qrVideo, 0, 0, w, h);
-
-          const rawQr = await detectQrFromCanvas(captureCanvas);
-          if (rawQr) {
-            const extractedCode = extractCodeFromPayload(rawQr).trim().toUpperCase();
-            codeInput.value = extractedCode;
-            joinStatus.textContent = `QR letto: ${extractedCode}`;
-            await tryJoinWithCode(extractedCode);
-          }
-        }, 600);
-      } catch (err) {
+          if (qrVideo.readyState !== 4) return;
+          try {
+            const barcodes = await detector.detect(qrVideo);
+            if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
+              const extractedCode = extractCodeFromQrValue(barcodes[0].rawValue).trim().toUpperCase();
+              codeInput.value = extractedCode;
+              await tryJoinWithCode(extractedCode);
+            }
+          } catch (_) {}
+        }, 400);
+      } catch (_) {
         joinStatus.textContent = 'Permesso fotocamera negato o non disponibile.';
       }
     });
