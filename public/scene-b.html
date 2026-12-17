@@ -3,200 +3,316 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ShineMe Show - Scena B</title>
+  <title>ShineMe Show — Scena B</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
-    html, body {
-      width: 100%;
-      height: 100%;
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #ffffff;
+      background: linear-gradient(180deg, #222b59 0%, #101630 100%);
       overflow: hidden;
-      background: #020308;
-      font-family: system-ui, -apple-system, sans-serif;
     }
-    #stage {
-      position: fixed;
-      inset: 0;
-      background: radial-gradient(circle at 50% 46%, rgb(0, 245, 212) 0%, rgba(0, 245, 212, 0.42) 52%, rgb(3, 4, 10) 96%);
-      transition: opacity 40ms linear;
-    }
-    #overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 10;
+
+    .screen {
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 14px;
       padding: 24px;
       text-align: center;
-      color: #fff;
-      background:
-        radial-gradient(circle at 50% 30%, rgba(0, 255, 213, 0.26), transparent 55%),
-        radial-gradient(circle at 50% 80%, rgba(255, 30, 158, 0.22), transparent 55%),
-        rgba(6, 7, 14, 0.94);
     }
-    #overlay.hidden { display: none; }
-    .brand-fluo {
-      font-size: 1rem;
-      letter-spacing: 0.24em;
-      text-transform: uppercase;
-      font-weight: 900;
-      background: linear-gradient(90deg, #00ffd5, #ff1e9e, #b8ff00);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 12px rgba(0, 255, 213, 0.55));
+
+    .hidden { display: none !important; }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(34, 45, 92, 0.88);
+      border: 1px solid rgba(165, 195, 255, 0.34);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
     }
-    #start-btn {
-      margin-top: 8px;
-      padding: 17px 30px;
-      font-size: 1.02rem;
-      font-weight: 900;
-      letter-spacing: 0.04em;
-      border: none;
-      border-radius: 999px;
-      background: linear-gradient(135deg, #00ffd5, #ff1e9e);
-      color: #05070e;
-      cursor: pointer;
-      box-shadow: 0 0 26px rgba(0, 255, 213, 0.5), 0 0 26px rgba(255, 30, 158, 0.35);
-    }
-    #tag {
-      position: fixed;
-      top: 10px;
-      left: 10px;
-      z-index: 5;
-      font-size: 0.68rem;
-      padding: 4px 9px;
-      border-radius: 999px;
-      background: rgba(0, 0, 0, 0.42);
-      color: rgba(255, 255, 255, 0.78);
-      pointer-events: none;
-    }
-    #expired-banner {
-      display: none;
-      margin-top: 8px;
-      padding: 10px 14px;
+
+    input {
+      width: 100%;
+      padding: 13px 14px;
       border-radius: 12px;
-      background: rgba(255, 46, 99, 0.2);
-      border: 1px solid rgba(255, 46, 99, 0.6);
-      color: #ff9bb5;
+      border: 1px solid rgba(180, 205, 255, 0.4);
+      background: rgba(12, 18, 40, 0.85);
+      color: #fff;
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #ff5ce1, #22e6ff);
+      color: #091024;
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    #qrVideo {
+      width: 100%;
+      max-height: 250px;
+      border-radius: 16px;
+      background: #090d1c;
+      margin-top: 12px;
+      object-fit: cover;
+    }
+
+    #activeLightScreen {
+      background-color: #FF4FD8;
+      transition: background-color 0.25s ease, opacity 0.2s ease;
+    }
+
+    .pulse-anim {
+      animation: pulseGlow 1.1s infinite alternate ease-in-out;
+    }
+
+    .strobe-anim {
+      animation: strobeGlow 0.24s infinite alternate steps(2, end);
+    }
+
+    .wave-anim {
+      animation: waveGlow 1.8s infinite alternate ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      from { filter: brightness(0.85); }
+      to { filter: brightness(1.22); }
+    }
+
+    @keyframes strobeGlow {
+      from { filter: brightness(0.55); }
+      to { filter: brightness(1.35); }
+    }
+
+    @keyframes waveGlow {
+      from { filter: brightness(0.8) saturate(1.1); }
+      to { filter: brightness(1.25) saturate(1.25); }
+    }
+
+    #endedScreen {
+      background:
+        radial-gradient(circle at 50% 20%, rgba(255, 92, 225, 0.25), transparent 50%),
+        linear-gradient(180deg, #1d254d 0%, #0d1226 100%);
+    }
+
+    .ended-pill {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
       font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 14px;
     }
   </style>
 </head>
 <body>
-  <div id="stage"></div>
-  <div id="tag">SHINEME SHOW · SCENA B</div>
-  <div id="overlay">
-    <div class="brand-fluo">ShineMe Show</div>
-    <h1>Scena B</h1>
-    <p id="event-label" style="font-size:0.82rem; color:#7ef9e6; font-weight:700;">Serata: in collegamento...</p>
-    <p style="max-width:320px; font-size:0.88rem; opacity:0.84; line-height:1.45;">
-      Tocca per attivare lo schermo intero e sincronizzarti con la serata. Possono esserci luci lampeggianti.
-    </p>
-    <div id="expired-banner">Questa serata è terminata o scaduta.</div>
-    <button id="start-btn">ENTRA IN SHINEME SHOW</button>
-  </div>
+  <section id="joinScreen" class="screen">
+    <div class="card">
+      <div style="font-size:0.8rem; font-weight:700; letter-spacing:0.08em; color:#22e6ff; margin-bottom:6px;">
+        SCENA B
+      </div>
+      <h1 style="margin:0 0 8px;">SHINEME SHOW</h1>
+      <p style="color:#c5d2f7; margin:0 0 18px;">
+        Inserisci il codice serata oppure inquadra il QR code con la fotocamera.
+      </p>
+
+      <input id="codeInput" type="text" placeholder="Codice serata (es. CONCERTO01)" />
+      <button id="joinBtn" type="button" class="btn btn-primary">Entra nella Scena B</button>
+      <button id="startCamBtn" type="button" class="btn btn-outline">Inquadra QR con fotocamera</button>
+
+      <video id="qrVideo" class="hidden" playsinline></video>
+      <div id="joinStatus" style="margin-top:12px; color:#ffd166; font-size:0.92rem;"></div>
+    </div>
+  </section>
+
+  <section id="activeLightScreen" class="screen hidden">
+    <div style="background:rgba(10,16,38,0.45); padding:16px 22px; border-radius:20px; backdrop-filter:blur(8px);">
+      <div style="font-weight:800; letter-spacing:0.06em;">SHINEME SHOW LIVE • SCENA B</div>
+      <div id="liveCodeBadge" style="opacity:0.92; margin-top:4px;">Serata: —</div>
+    </div>
+  </section>
+
+  <section id="endedScreen" class="screen hidden">
+    <div class="card">
+      <span class="ended-pill">EVENTO CONCLUSO</span>
+      <h1 style="margin:0 0 10px;">Show terminato</h1>
+      <p style="color:#c5d2f7; line-height:1.5; margin:0 0 18px;">
+        Grazie per aver illuminato la serata con <strong>ShineMe Show</strong>. Le luci della Scena B sono ora disattivate.
+      </p>
+      <button id="backToJoinBtn" type="button" class="btn btn-outline">Torna all'ingresso</button>
+    </div>
+  </section>
 
   <script>
-    const SCENE_KEY = 'sceneB';
-    const params = new URLSearchParams(window.location.search);
-    const EVENT_CODE = (params.get('event') || 'SERATA-DEMO').trim().toUpperCase();
+    const joinScreen = document.getElementById('joinScreen');
+    const activeLightScreen = document.getElementById('activeLightScreen');
+    const endedScreen = document.getElementById('endedScreen');
+    const codeInput = document.getElementById('codeInput');
+    const joinBtn = document.getElementById('joinBtn');
+    const startCamBtn = document.getElementById('startCamBtn');
+    const qrVideo = document.getElementById('qrVideo');
+    const joinStatus = document.getElementById('joinStatus');
+    const liveCodeBadge = document.getElementById('liveCodeBadge');
+    const backToJoinBtn = document.getElementById('backToJoinBtn');
 
-    const stage = document.getElementById('stage');
-    const overlay = document.getElementById('overlay');
-    const startBtn = document.getElementById('start-btn');
-    const eventLabel = document.getElementById('event-label');
-    const expiredBanner = document.getElementById('expired-banner');
+    let joinedShowCode = null;
+    let camStream = null;
+    let scanInterval = null;
 
-    eventLabel.textContent = `Serata: ${EVENT_CODE}`;
-
-    let wakeLock = null;
-    let strobeTimer = null;
-    let pulseTimer = null;
-    let strobeVisible = true;
-    let pulseFactor = 1;
-    let isExpired = false;
-    let sceneData = { r: 0, g: 245, b: 212, dimmer: 255, strobe: 0, mode: 'pulse' };
-
-    async function keepAwake() {
-      if ('wakeLock' in navigator) {
-        try { wakeLock = await navigator.wakeLock.request('screen'); } catch (_) {}
-      }
-      if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
-        try { await document.documentElement.requestFullscreen(); } catch (_) {}
-      }
+    function showOnly(targetScreen) {
+      [joinScreen, activeLightScreen, endedScreen].forEach((el) => el.classList.add('hidden'));
+      targetScreen.classList.remove('hidden');
     }
 
-    startBtn.addEventListener('click', async () => {
-      overlay.classList.add('hidden');
-      await keepAwake();
-      render();
+    function stopCamera() {
+      if (scanInterval) {
+        clearInterval(scanInterval);
+        scanInterval = null;
+      }
+      if (camStream) {
+        camStream.getTracks().forEach((t) => t.stop());
+        camStream = null;
+      }
+      qrVideo.classList.add('hidden');
+    }
+
+    function applyLightState(lightState = {}) {
+      if (!joinedShowCode) return;
+      stopCamera();
+      showOnly(activeLightScreen);
+      liveCodeBadge.textContent = `Serata: ${joinedShowCode}`;
+
+      const color = lightState.secondaryColor || lightState.color || '#FF4FD8';
+      const brightness = (lightState.brightness ?? 100) / 100;
+      const mode = lightState.mode || 'pulse';
+
+      activeLightScreen.style.backgroundColor = color;
+      activeLightScreen.style.opacity = String(Math.max(0.4, brightness));
+      activeLightScreen.classList.remove('pulse-anim', 'strobe-anim', 'wave-anim');
+
+      if (mode === 'pulse') activeLightScreen.classList.add('pulse-anim');
+      if (mode === 'strobe') activeLightScreen.classList.add('strobe-anim');
+      if (mode === 'wave') activeLightScreen.classList.add('wave-anim');
+    }
+
+    async function tryJoinWithCode(rawCode) {
+      const code = String(rawCode || '').trim().toUpperCase();
+      if (!code) {
+        joinStatus.textContent = 'Inserisci o inquadra un codice serata.';
+        return;
+      }
+
+      const res = await fetch('/api/show-status');
+      const status = await res.json();
+
+      if (!status.active) {
+        joinedShowCode = null;
+        showOnly(endedScreen);
+        return;
+      }
+
+      if (status.showCode !== code) {
+        joinStatus.textContent = 'Codice serata non corrispondente all’evento attivo.';
+        return;
+      }
+
+      joinedShowCode = status.showCode;
+      applyLightState(status.lightState);
+    }
+
+    joinBtn.addEventListener('click', () => tryJoinWithCode(codeInput.value));
+    backToJoinBtn.addEventListener('click', () => {
+      codeInput.value = '';
+      joinStatus.textContent = '';
+      showOnly(joinScreen);
     });
 
-    function render() {
-      if (strobeTimer) { clearInterval(strobeTimer); strobeTimer = null; }
-      if (pulseTimer) { clearInterval(pulseTimer); pulseTimer = null; }
-
-      if (isExpired) {
-        stage.style.background = '#020308';
-        stage.style.opacity = '1';
+    startCamBtn.addEventListener('click', async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        joinStatus.textContent = 'Fotocamera non disponibile su questo browser: inserisci il codice a mano.';
         return;
       }
 
-      const { r, g, b } = sceneData;
-      const baseOpacity = sceneData.dimmer / 255;
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+        qrVideo.srcObject = camStream;
+        qrVideo.classList.remove('hidden');
+        await qrVideo.play();
+        joinStatus.textContent = 'Inquadra il QR code della serata...';
 
-      stage.style.background = `radial-gradient(circle at 50% 46%, rgb(${r}, ${g}, ${b}) 0%, rgba(${r}, ${g}, ${b}, 0.42) 52%, rgb(3, 4, 10) 96%)`;
-
-      if (sceneData.strobe > 0) {
-        const ms = Math.max(45, Math.round(400 - (sceneData.strobe / 255) * 355));
-        strobeTimer = setInterval(() => {
-          strobeVisible = !strobeVisible;
-          stage.style.opacity = strobeVisible ? String(baseOpacity) : '0';
-        }, ms);
-        return;
-      }
-
-      if (sceneData.mode === 'pulse') {
-        let phase = 0;
-        pulseTimer = setInterval(() => {
-          phase += 0.14;
-          pulseFactor = 0.35 + 0.65 * ((Math.sin(phase) + 1) / 2);
-          stage.style.opacity = String(baseOpacity * pulseFactor);
-        }, 40);
-        return;
-      }
-
-      stage.style.opacity = String(baseOpacity);
-    }
-
-    function connect() {
-      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const ws = new WebSocket(`${protocol}//${window.location.host}`);
-
-      ws.onopen = () => {
-        ws.send(JSON.stringify({ type: 'subscribe_event', eventCode: EVENT_CODE }));
-      };
-
-      ws.onmessage = (event) => {
-        try {
-          const msg = JSON.parse(event.data);
-          if (msg.type === 'event_state' && msg.event && msg.event.eventCode === EVENT_CODE) {
-            isExpired = Boolean(msg.event.expired);
-            expiredBanner.style.display = isExpired ? 'block' : 'none';
-            if (msg.event.scenes && msg.event.scenes[SCENE_KEY]) {
-              sceneData = msg.event.scenes[SCENE_KEY];
+        if ('BarcodeDetector' in window) {
+          const detector = new BarcodeDetector({ formats: ['qr_code'] });
+          scanInterval = setInterval(async () => {
+            if (qrVideo.readyState !== 4) return;
+            const barcodes = await detector.detect(qrVideo);
+            if (barcodes && barcodes.length > 0) {
+              const rawValue = barcodes[0].rawValue || '';
+              let extractedCode = rawValue;
+              try {
+                const parsed = new URL(rawValue);
+                extractedCode = parsed.searchParams.get('event') || parsed.searchParams.get('code') || rawValue;
+              } catch (_) {}
+              codeInput.value = extractedCode;
+              await tryJoinWithCode(extractedCode);
             }
-            render();
-          }
-        } catch (_) {}
-      };
+          }, 400);
+        } else {
+          joinStatus.textContent = 'Fotocamera attiva: inquadra il QR code con l’app fotocamera o inserisci il codice qui sopra.';
+        }
+      } catch (err) {
+        joinStatus.textContent = 'Permesso fotocamera negato o non disponibile.';
+      }
+    });
 
-      ws.onclose = () => setTimeout(connect, 1500);
+    const urlParams = new URLSearchParams(location.search);
+    const initialEvent = urlParams.get('event') || urlParams.get('code');
+    if (initialEvent) {
+      codeInput.value = initialEvent;
+      tryJoinWithCode(initialEvent);
     }
 
-    connect();
+    const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const ws = new WebSocket(`${protocol}//${location.host}`);
+
+    ws.onmessage = (event) => {
+      const msg = JSON.parse(event.data);
+      if (msg.type === 'show_ended') {
+        joinedShowCode = null;
+        stopCamera();
+        showOnly(endedScreen);
+      } else if (msg.type === 'lights_update' && joinedShowCode) {
+        applyLightState(msg.lightState);
+      } else if (msg.type === 'sync_state' && joinedShowCode && msg.showCode === joinedShowCode) {
+        applyLightState(msg.lightState);
+      }
+    };
   </script>
 </body>
 </html>
